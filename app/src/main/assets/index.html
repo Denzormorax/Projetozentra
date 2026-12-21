@@ -708,24 +708,30 @@ function drawPlayer() {
   ctx.closePath();
   ctx.fill();
 
-  // Duas turbinas auxiliares, menores, com chamas próprias e pulsantes.
+  // Turbinas auxiliares montadas diretamente nas asas: acompanham a inclinação.
+  const wingBank = player.tilt * 25;
   const miniPulse = Math.sin(elapsed * 24) * 2.2;
   for (const side of [-1, 1]) {
-    const tx = side * 15;
-    const miniFlame = ctx.createLinearGradient(tx, 12, tx, 31 + miniPulse);
+    ctx.save();
+    const mountX = side * 22;
+    const mountY = 13 - side * wingBank * 0.8;
+    ctx.translate(mountX, mountY);
+    ctx.rotate(-side * player.tilt * 0.34);
+    const miniFlame = ctx.createLinearGradient(0, 1, 0, 20 + miniPulse);
     miniFlame.addColorStop(0, "#ffffff");
     miniFlame.addColorStop(0.28, "#66f5ff");
     miniFlame.addColorStop(0.7, "#328cff");
     miniFlame.addColorStop(1, "#a52dff");
     ctx.fillStyle = miniFlame;
     ctx.beginPath();
-    ctx.moveTo(tx - 3.5, 11);
-    ctx.lineTo(tx - 2, 25 + miniPulse);
-    ctx.lineTo(tx, 20);
-    ctx.lineTo(tx + 2, 25 - miniPulse);
-    ctx.lineTo(tx + 3.5, 11);
+    ctx.moveTo(-3.5, 0);
+    ctx.lineTo(-2, 15 + miniPulse);
+    ctx.lineTo(0, 10);
+    ctx.lineTo(2, 15 - miniPulse);
+    ctx.lineTo(3.5, 0);
     ctx.closePath();
     ctx.fill();
+    ctx.restore();
   }
 
   // Asas laterais
@@ -739,7 +745,6 @@ function drawPlayer() {
   ctx.lineWidth = 1.5;
 
   // Asas fazem a curva em rolagem: o corpo central permanece alinhado.
-  const wingBank = player.tilt * 25;
   ctx.beginPath();
   ctx.moveTo(0,-26);
   ctx.lineTo(27,10 - wingBank);
@@ -786,22 +791,23 @@ function drawPlayer() {
   ctx.ellipse(0,-15,5.5,10,0,0,Math.PI*2);
   ctx.fill();
 
-  // Detalhes amarelos acompanham a inclinação de cada asa.
-  ctx.fillStyle = "#ffdc65";
-  ctx.fillRect(-18, 7 + wingBank * 0.65, 5, 3);
-  ctx.fillRect(13, 7 - wingBank * 0.65, 5, 3);
-
-  // Carcaças metálicas das duas turbinas pequenas.
+  // Carcaças das turbinas presas às respectivas asas, sem detalhes amarelos.
   for (const side of [-1, 1]) {
+    ctx.save();
+    const mountX = side * 22;
+    const mountY = 13 - side * wingBank * 0.8;
+    ctx.translate(mountX, mountY);
+    ctx.rotate(-side * player.tilt * 0.34);
     ctx.fillStyle = "#244b91";
     ctx.strokeStyle = "#b9faff";
     ctx.lineWidth = 1;
     ctx.beginPath();
-    ctx.roundRect(side * 15 - 3.5, 8, 7, 7, 2);
+    ctx.roundRect(-4, -2, 8, 8, 2);
     ctx.fill();
     ctx.stroke();
-    ctx.fillStyle = "#ffdc65";
-    ctx.fillRect(side * 15 - 1, 10, 2, 3);
+    ctx.fillStyle = "#7eeeff";
+    ctx.fillRect(-1, 0, 2, 4);
+    ctx.restore();
   }
 
   ctx.fillStyle = "#7affff";
@@ -869,11 +875,23 @@ function drawBullets() {
 
   for (const b of enemyBullets) {
     ctx.save();
-    ctx.shadowColor = "#ff327c";
-    ctx.shadowBlur = 15;
-    ctx.fillStyle = "#ffb1d1";
+    // Projétil vermelho-fogo: núcleo quente, corpo alongado e halo intenso.
+    ctx.shadowColor = "#ff2600";
+    ctx.shadowBlur = 22;
+    const shot = ctx.createLinearGradient(b.x, b.y - b.radius * 3, b.x, b.y + b.radius * 2);
+    shot.addColorStop(0, "rgba(255,70,12,0)");
+    shot.addColorStop(0.25, "#ff3b08");
+    shot.addColorStop(0.72, "#ff1d08");
+    shot.addColorStop(1, "#ffb52e");
+    ctx.fillStyle = shot;
     ctx.beginPath();
-    ctx.arc(b.x,b.y,b.radius,0,Math.PI*2);
+    ctx.ellipse(b.x, b.y, b.radius * 0.9, b.radius * 2.8, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.shadowColor = "#fff0a0";
+    ctx.shadowBlur = 8;
+    ctx.fillStyle = "#fff1bd";
+    ctx.beginPath();
+    ctx.ellipse(b.x, b.y + b.radius * 0.35, b.radius * 0.35, b.radius * 1.15, 0, 0, Math.PI * 2);
     ctx.fill();
     ctx.restore();
   }
