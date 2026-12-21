@@ -433,7 +433,7 @@ function spawnEnemy() {
   }
 
   const size = enemyType === "blue" ? 25 : enemyType === "heavy" ? 23 : (enemyType === "fast" || enemyType === "green") ? 15 : 18;
-  const hp = enemyType === "blue" ? 12 : enemyType === "heavy" ? 4 : enemyType === "fast" || enemyType === "green" ? 1 : 2;
+  const hp = enemyType === "blue" ? 12 : enemyType === "heavy" ? 4 : enemyType === "green" ? 8 : enemyType === "fast" ? 1 : 2;
 
   enemies.push({
     x: 28 + Math.random() * Math.max(1, W - 56),
@@ -507,7 +507,7 @@ function enemyShoot(enemy) {
   });
 }
 
-function addExplosion(x, y, color, amount = 18) {
+const MAX_ACTIVE_PARTICLES = 720;\nconst MAX_ACTIVE_EXPLOSIONS = 96;\n\nfunction trimEffectLoad() {\n  if (particles.length > MAX_ACTIVE_PARTICLES) particles.splice(0, particles.length - MAX_ACTIVE_PARTICLES);\n  if (explosions.length > MAX_ACTIVE_EXPLOSIONS) explosions.splice(0, explosions.length - MAX_ACTIVE_EXPLOSIONS);\n}\n\nfunction addExplosion(x, y, color, amount = 18) {
   explosions.push({
     x, y, radius: 2, maxRadius: 25 + Math.random() * 18,
     life: 0.35, maxLife: 0.35, color, kind: "hit"
@@ -522,6 +522,7 @@ function addExplosion(x, y, color, amount = 18) {
       size: 1.5 + Math.random() * 3, color, kind: "spark"
     });
   }
+  trimEffectLoad();
 }
 
 // Explosão completa de casco: clarão, bola de fogo, brasas e fragmentos metálicos.
@@ -562,6 +563,7 @@ function addShipExplosion(x, y, color, shipSize = 20) {
       kind: "ember"
     });
   }
+  trimEffectLoad();
 }
 
 function update(dt) {
@@ -771,7 +773,7 @@ function update(dt) {
       const dx = b.x - e.x;
       const dy = b.y - e.y;
 
-      if (Math.sqrt(dx * dx + dy * dy) < e.size + b.radius) {
+      const hitRadius = (e.type === "green" ? e.size * 1.5 : e.size) + b.radius;\n      if (dx * dx + dy * dy < hitRadius * hitRadius) {
         hit = true;
 
         // O escudo do Caçador Verde cobre toda a nave: qualquer impacto
@@ -817,7 +819,7 @@ function update(dt) {
     const dx = b.x - player.x;
     const dy = b.y - player.y;
 
-    if (Math.sqrt(dx * dx + dy * dy) < player.radius + b.radius) {
+    const hitRadius = player.radius + b.radius;\n    if (dx * dx + dy * dy < hitRadius * hitRadius) {
       enemyBullets.splice(i, 1);
       damagePlayer();
     }
