@@ -987,6 +987,9 @@ function drawPlayer() {
 
   ctx.save();
   ctx.translate(player.x, player.y);
+  // Inclina a nave inteira junto com o movimento: asas, soldas, casco e cabine
+  // permanecem alinhados durante as curvas para a esquerda e para a direita.
+  ctx.rotate(player.tilt * 0.62);
   // Luz da nave
   ctx.shadowColor = "#00cfff";
   ctx.shadowBlur = 24;
