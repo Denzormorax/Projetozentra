@@ -437,7 +437,7 @@ function spawnEnemy() {
 
   enemies.push({
     x: 28 + Math.random() * Math.max(1, W - 56),
-    y: enemyType === "green" ? H * 0.18 : -40,
+    y: enemyType === "green" ? -55 : -40,
     size,
     type: enemyType,
     hp,
@@ -449,6 +449,8 @@ function spawnEnemy() {
     special: enemyType === "blue",
     specialTimer: 15,
     greenAimTimer: 5,
+    greenEntering: enemyType === "green",
+    greenEntrySpeed: 180,
     shieldHp: enemyType === "green" ? 3 : 0,
     diving: false
   });
@@ -672,8 +674,15 @@ function update(dt) {
     e.phase += dt * (e.type === "fast" ? 3.5 : 1.7);
 
     if (e.type === "green") {
-      if (!e.diving) {
-        // Fica imóvel por cinco segundos, acompanhando a posição da nave com a mira.
+      if (e.greenEntering) {
+        // Entra pelo alto da tela em velocidade maior que os inimigos comuns.
+        e.y += e.greenEntrySpeed * dt;
+        if (e.y >= H * 0.18) {
+          e.y = H * 0.18;
+          e.greenEntering = false;
+        }
+      } else if (!e.diving) {
+        // Depois de chegar, para e mira a nave por cinco segundos.
         e.greenAimTimer -= dt;
         e.aimX = player.x;
         if (e.greenAimTimer <= 0) {
@@ -681,8 +690,8 @@ function update(dt) {
           const dx = player.x - e.x;
           const dy = player.y - e.y;
           const len = Math.sqrt(dx * dx + dy * dy) || 1;
-          e.diveVx = dx / len * 620;
-          e.diveVy = dy / len * 620;
+          e.diveVx = dx / len * 720;
+          e.diveVy = dy / len * 720;
           addExplosion(e.x, e.y, "#55ff8a", 12);
         }
       } else {
