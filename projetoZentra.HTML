@@ -296,7 +296,8 @@ canvas.addEventListener("pointerdown", e => {
   pointerDown = true;
   pointerId = e.pointerId;
   targetX = p.x;
-  targetY = p.y;
+  // Mantém o centro da nave acima do dedo para não ficar encoberta.
+  targetY = p.y - Math.max(55, Math.min(75, H * 0.08));
 
   try { canvas.setPointerCapture(e.pointerId); } catch (_) {}
 });
@@ -307,7 +308,8 @@ canvas.addEventListener("pointermove", e => {
 
   const p = pointerPosition(e);
   targetX = p.x;
-  targetY = p.y;
+  // A nave acompanha o toque mantendo uma distância vertical confortável.
+  targetY = p.y - Math.max(55, Math.min(75, H * 0.08));
 });
 
 function releasePointer(e) {
@@ -384,31 +386,13 @@ function spawnEnemy() {
 }
 
 function firePlayer() {
+  // Disparo único e central, saindo da ponta da nave.
   bullets.push({
     x: player.x,
-    y: player.y - 27,
+    y: player.y - 35,
     vx: 0,
     vy: -590,
     radius: 4,
-    damage: 1
-  });
-
-  // Disparos laterais de energia
-  bullets.push({
-    x: player.x - 13,
-    y: player.y - 13,
-    vx: -35,
-    vy: -520,
-    radius: 2.5,
-    damage: 1
-  });
-
-  bullets.push({
-    x: player.x + 13,
-    y: player.y - 13,
-    vx: 35,
-    vy: -520,
-    radius: 2.5,
     damage: 1
   });
 }
@@ -786,10 +770,10 @@ function drawPlayer() {
   ctx.ellipse(0,-15,5.5,10,0,0,Math.PI*2);
   ctx.fill();
 
-  // Detalhes luminosos
+  // Detalhes amarelos acompanham a inclinação de cada asa.
   ctx.fillStyle = "#ffdc65";
-  ctx.fillRect(-18,7,5,3);
-  ctx.fillRect(13,7,5,3);
+  ctx.fillRect(-18, 7 + wingBank * 0.65, 5, 3);
+  ctx.fillRect(13, 7 - wingBank * 0.65, 5, 3);
 
   ctx.fillStyle = "#7affff";
   ctx.fillRect(-2,2,4,10);
