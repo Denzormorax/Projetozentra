@@ -167,9 +167,15 @@ let elapsed = 0;
 
 let score = 0;
 let lives = 3;
+const TOTAL_ENEMIES = 150;
+const WAVE_SIZE = 50;
 let totalSpawned = 0;
+let resolvedEnemies = 0;
 let specialSpawnSlots = [];
 let spawnTimer = 0;
+let intermissionTimer = 0;
+let victorySequence = false;
+let victoryStage = 0;
 let fireTimer = 0;
 let shake = 0;
 
@@ -265,12 +271,16 @@ function resetGame() {
   score = 0;
   lives = 3;
   totalSpawned = 0;
-  specialSpawnSlots = Array.from({length:100}, (_, i) => i);
+  resolvedEnemies = 0;
+  intermissionTimer = 0;
+  victorySequence = false;
+  victoryStage = 0;
+  specialSpawnSlots = Array.from({length:TOTAL_ENEMIES}, (_, i) => i);
   for (let i = specialSpawnSlots.length - 1; i > 0; i--) {
     const j = Math.floor(Math.random() * (i + 1));
     [specialSpawnSlots[i], specialSpawnSlots[j]] = [specialSpawnSlots[j], specialSpawnSlots[i]];
   }
-  specialSpawnSlots = specialSpawnSlots.slice(0, 15);
+  specialSpawnSlots = specialSpawnSlots.slice(0, 23);
   spawnTimer = 1;
   fireTimer = 0;
   elapsed = 0;
@@ -301,7 +311,7 @@ function resetGame() {
 
 function updateHUD() {
   scoreEl.textContent = score;
-  enemiesEl.textContent = totalSpawned + " / 100";
+  enemiesEl.textContent = totalSpawned + " / " + TOTAL_ENEMIES;
   livesEl.textContent = "♥ ".repeat(lives).trim() || "—";
 }
 
@@ -314,7 +324,7 @@ function pointerPosition(e) {
 }
 
 canvas.addEventListener("pointerdown", e => {
-  if (!running || paused || gameOver) return;
+  if (!running || paused || gameOver || victorySequence) return;
   e.preventDefault();
 
   const p = pointerPosition(e);
@@ -328,7 +338,7 @@ canvas.addEventListener("pointerdown", e => {
 });
 
 canvas.addEventListener("pointermove", e => {
-  if (!pointerDown || e.pointerId !== pointerId) return;
+  if (!pointerDown || victorySequence || e.pointerId !== pointerId) return;
   e.preventDefault();
 
   const p = pointerPosition(e);
@@ -383,7 +393,7 @@ pauseButton.addEventListener("click", () => {
 });
 
 function spawnEnemy() {
-  if (totalSpawned >= 100) return;
+  if (totalSpawned >= TOTAL_ENEMIES || intermissionTimer > 0) return;
 
   const spawnIndex = totalSpawned;
   const special = specialSpawnSlots.includes(spawnIndex);
@@ -391,6 +401,13 @@ function spawnEnemy() {
   // Os especiais aguardam uma vaga: nunca haverá mais de dois azuis ativos.
   const activeBlue = enemies.reduce((count, enemy) => count + (enemy.special ? 1 : 0), 0);
   if (special && activeBlue >= 2) return;
+
+  // Enquanto houver naves azuis ativas, reduzimos bastante os inimigos comuns:
+  // no máximo dois comuns simultâneos e chance menor de liberar outro.
+  if (!special && activeBlue > 0) {
+    const activeCommon = enemies.reduce((count, enemy) => count + (!enemy.special ? 1 : 0), 0);
+    if (activeCommon >= 2 || Math.random() < 0.65) return;
+  }
 
   const type = Math.random();
   let enemyType = special ? "blue" : "normal";
@@ -421,6 +438,26 @@ function spawnEnemy() {
 
   totalSpawned++;
   updateHUD();
+}
+
+function markEnemyResolved() {
+  resolvedEnemies++;
+  if (resolvedEnemies < TOTAL_ENEMIES && resolvedEnemies % WAVE_SIZE === 0) {
+    intermissionTimer = 4;
+  }
+  updateHUD();
+}
+
+function startVictorySequence() {
+  if (victorySequence || gameOver) return;
+  victorySequence = true;
+  victoryStage = 0;
+  pointerDown = false;
+  pointerId = null;
+  bullets = [];
+  enemyBullets = [];
+  targetX = W / 2;
+  targetY = H * 0.52;
 }
 
 function firePlayer() {
@@ -513,8 +550,8 @@ function update(dt) {
 
   elapsed += dt;
 
-  // Movimento suave da nave até o dedo
-  if (pointerDown) {
+  // Movimento manual fica bloqueado durante a saída de vitória.
+  if (!victorySequence && pointerDown) {
     const minY = H * 0.40;
     const maxY = H * 0.91;
 
@@ -567,8 +604,16 @@ function update(dt) {
     }
   }
 
-  // Surgimento gradual dos 100 inimigos
-  if (totalSpawned < 100) {
+  // Pausa de quatro segundos entre hordas de 50 inimigos resolvidos.
+  if (intermissionTimer > 0) intermissionTimer = Math.max(0, intermissionTimer - dt);
+
+  // Cada horda só libera a próxima depois que todos os 50 inimigos
+  // anteriores foram destruídos ou escaparam da tela.
+  const waveSpawnLimit = Math.min(
+    TOTAL_ENEMIES,
+    (Math.floor(resolvedEnemies / WAVE_SIZE) + 1) * WAVE_SIZE
+  );
+  if (!victorySequence && intermissionTimer <= 0 && totalSpawned < waveSpawnLimit) {
     spawnTimer -= dt;
     if (spawnTimer <= 0 && enemies.length < 13) {
       spawnEnemy();
@@ -642,6 +687,7 @@ function update(dt) {
 
     if (e.y > H + 50 || e.x < -e.size * 2 || e.x > W + e.size * 2) {
       enemies.splice(i, 1);
+      markEnemyResolved();
       continue;
     }
 
@@ -652,6 +698,7 @@ function update(dt) {
 
     if (distance < e.size + player.radius - 5) {
       enemies.splice(i, 1);
+      markEnemyResolved();
       damagePlayer();
     }
   }
@@ -685,7 +732,7 @@ function update(dt) {
           addShipExplosion(e.x, e.y, e.color, e.size);
           score += e.type === "blue" ? 100 : e.type === "heavy" ? 40 : e.type === "fast" ? 20 : 10;
           enemies.splice(j, 1);
-          updateHUD();
+          markEnemyResolved();
         }
         break;
       }
@@ -743,8 +790,26 @@ function update(dt) {
     if (ex.life <= 0) explosions.splice(i, 1);
   }
 
-  if (totalSpawned === 100 && enemies.length === 0 && !gameOver) {
-    finishGame(true);
+  // Ao resolver o inimigo 150 (morto ou escapado), a nave assume o controle:
+  // centraliza-se e faz um rasante para cima antes de mostrar a vitória.
+  if (resolvedEnemies >= TOTAL_ENEMIES && enemies.length === 0 && !victorySequence && !gameOver) {
+    startVictorySequence();
+  }
+
+  if (victorySequence) {
+    player.tilt += (0 - player.tilt) * Math.min(1, dt * 7);
+    if (victoryStage === 0) {
+      player.x += (W / 2 - player.x) * Math.min(1, dt * 3.2);
+      player.y += (H * 0.52 - player.y) * Math.min(1, dt * 3.2);
+      if (Math.abs(player.x - W / 2) < 3 && Math.abs(player.y - H * 0.52) < 3) {
+        player.x = W / 2;
+        player.y = H * 0.52;
+        victoryStage = 1;
+      }
+    } else {
+      player.y -= Math.max(360, H * 0.72) * dt;
+      if (player.y < -75) finishGame(true);
+    }
   }
 }
 
@@ -767,9 +832,9 @@ function finishGame(victory) {
   pointerDown = false;
 
   message.innerHTML = `
-    <h1>${victory ? "VITÓRIA!" : "FIM DE JOGO"}</h1>
+    <h1>${victory ? "Vitória" : "FIM DE JOGO"}</h1>
     <p>${victory
-      ? "Você derrotou as 100 naves inimigas e venceu a batalha espacial!"
+      ? "Você completou a batalha contra as 150 naves inimigas!"
       : "Sua nave foi destruída nesta batalha."}
       <br><br>Pontuação final: <strong style="color:#63edff">${score}</strong>
     </p>
