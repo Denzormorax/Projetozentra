@@ -387,6 +387,11 @@ function spawnEnemy() {
 
   const spawnIndex = totalSpawned;
   const special = specialSpawnSlots.includes(spawnIndex);
+
+  // Os especiais aguardam uma vaga: nunca haverá mais de dois azuis ativos.
+  const activeBlue = enemies.reduce((count, enemy) => count + (enemy.special ? 1 : 0), 0);
+  if (special && activeBlue >= 2) return;
+
   const type = Math.random();
   let enemyType = special ? "blue" : "normal";
 
@@ -540,6 +545,34 @@ function update(dt) {
     }
   }
 
+  // IA de separação: os azuis detectam uns aos outros e mantêm distância.
+  // A força aumenta quando se aproximam, evitando sobreposição sem movimentos bruscos.
+  for (const e of enemies) {
+    if (e.special) e.separationX = 0;
+  }
+  for (let a = 0; a < enemies.length; a++) {
+    const first = enemies[a];
+    if (!first.special || first.diving) continue;
+    for (let b = a + 1; b < enemies.length; b++) {
+      const second = enemies[b];
+      if (!second.special || second.diving) continue;
+      let dx = first.x - second.x;
+      const dy = first.y - second.y;
+      let distance = Math.sqrt(dx * dx + dy * dy);
+      const minDistance = first.size + second.size + 34;
+      if (distance < minDistance) {
+        if (distance < 0.01) {
+          dx = a % 2 === 0 ? -1 : 1;
+          distance = 1;
+        }
+        const force = (minDistance - distance) / minDistance;
+        const push = (dx / distance) * force * 230;
+        first.separationX += push;
+        second.separationX -= push;
+      }
+    }
+  }
+
   // Inimigos
   for (let i = enemies.length - 1; i >= 0; i--) {
     const e = enemies[i];
@@ -548,7 +581,8 @@ function update(dt) {
     if (e.special) {
       if (!e.diving) {
         e.y += (H * 0.17 - e.y) * Math.min(1, dt * 3.2);
-        e.x += (player.x - e.x) * Math.min(1, dt * 1.65);
+        const followX = (player.x - e.x) * Math.min(1, dt * 1.35);
+        e.x += followX + (e.separationX || 0) * dt;
         e.specialTimer -= dt;
         if (e.specialTimer <= 0) {
           e.diving = true;
