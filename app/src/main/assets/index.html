@@ -275,7 +275,9 @@ function resetGame() {
   intermissionTimer = 0;
   victorySequence = false;
   victoryStage = 0;
-  specialSpawnSlots = Array.from({length:TOTAL_ENEMIES}, (_, i) => i);
+  // As 15 primeiras naves serão sempre inimigos comuns.
+  // Só depois delas os inimigos azuis podem entrar na sequência de aparição.
+  specialSpawnSlots = Array.from({length:TOTAL_ENEMIES - 15}, (_, i) => i + 15);
   for (let i = specialSpawnSlots.length - 1; i > 0; i--) {
     const j = Math.floor(Math.random() * (i + 1));
     [specialSpawnSlots[i], specialSpawnSlots[j]] = [specialSpawnSlots[j], specialSpawnSlots[i]];
