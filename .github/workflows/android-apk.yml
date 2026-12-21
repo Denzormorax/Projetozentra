@@ -5,6 +5,7 @@ on:
   push:
     paths:
       - 'app/**'
+      - 'projetoZentra.HTML'
       - '*.gradle'
       - 'gradle.properties'
       - '.github/workflows/android-apk.yml'
