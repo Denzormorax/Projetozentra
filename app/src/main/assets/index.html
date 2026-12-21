@@ -770,7 +770,7 @@ function update(dt) {
           e.shieldHp--;
           addExplosion(b.x, b.y, e.shieldHp > 0 ? "#64ff9a" : "#d9ffe6", 8);
           if (e.shieldHp === 0) addExplosion(e.x, e.y + e.size * 0.72, "#ffffff", 18);
-          continue;
+          break;
         }
 
         e.hp -= b.damage;
@@ -1118,6 +1118,11 @@ function drawPlayer() {
 function drawEnemy(e) {
   ctx.save();
   ctx.translate(e.x, e.y);
+  if (e.type === "green") {
+    const aimDx = e.diving ? e.diveVx : (e.aimX || player.x) - e.x;
+    const aimDy = e.diving ? e.diveVy : player.y - e.y;
+    ctx.rotate(Math.atan2(aimDx, -aimDy));
+  }
 
   const z = e.size;
   const metal = ctx.createLinearGradient(-z * 1.3, -z, z * 1.3, z);
