@@ -201,7 +201,8 @@ const player = {
   x: 0,
   y: 0,
   radius: 19,
-  invulnerable: 0
+  invulnerable: 0,
+  tilt: 0
 };
 
 function resize() {
@@ -491,6 +492,12 @@ function update(dt) {
     }
   }
 
+  // Inclinação visual conforme a direção horizontal do movimento.
+  const desiredTilt = pointerDown
+    ? Math.max(-0.34, Math.min(0.34, (targetX - player.x) / 95))
+    : 0;
+  player.tilt += (desiredTilt - player.tilt) * Math.min(1, dt * 8);
+
   if (player.invulnerable > 0) player.invulnerable -= dt;
   if (shake > 0) shake = Math.max(0, shake - dt * 25);
 
@@ -745,6 +752,7 @@ function drawPlayer() {
 
   ctx.save();
   ctx.translate(player.x, player.y);
+  ctx.rotate(player.tilt);
 
   // Luz da nave
   ctx.shadowColor = "#00cfff";
