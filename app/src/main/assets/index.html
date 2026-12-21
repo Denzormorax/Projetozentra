@@ -185,7 +185,6 @@ let fireTimer = 0;
 let shake = 0;
 
 let stars = [];
-let planets = [];
 let bullets = [];
 let enemyBullets = [];
 let enemies = [];
@@ -243,17 +242,6 @@ function createStars() {
   }
 }
 
-function createPlanet() {
-  const radius = 30 + Math.random() * 55;
-  planets.push({
-    x: Math.random() * W,
-    y: -radius - 20,
-    radius,
-    speed: 18 + Math.random() * 20,
-    color: ["#713cff","#087fba","#a52c82","#2761a8"][Math.floor(Math.random()*4)]
-  });
-}
-
 function resetGame() {
   score = 0;
   lives = 3;
@@ -268,7 +256,6 @@ function resetGame() {
   enemies = [];
   particles = [];
   explosions = [];
-  planets = [];
 
   player.x = W / 2;
   player.y = H * 0.78;
@@ -512,13 +499,6 @@ function update(dt) {
     }
   }
 
-  if (Math.random() < dt * 0.10 && planets.length < 4) createPlanet();
-
-  for (let i = planets.length - 1; i >= 0; i--) {
-    planets[i].y += planets[i].speed * dt;
-    if (planets[i].y > H + planets[i].radius) planets.splice(i, 1);
-  }
-
   // Surgimento gradual dos 100 inimigos
   if (totalSpawned < 100) {
     spawnTimer -= dt;
@@ -701,32 +681,6 @@ function drawBackground() {
   ctx.fillStyle = nebula2;
   ctx.fillRect(0,0,W,H);
 
-  // Planetas distantes
-  for (const p of planets) {
-    const g = ctx.createRadialGradient(
-      p.x-p.radius*.3,p.y-p.radius*.35,2,
-      p.x,p.y,p.radius
-    );
-    g.addColorStop(0,"#ffffff");
-    g.addColorStop(0.12,p.color);
-    g.addColorStop(1,"#08091e");
-
-    ctx.save();
-    ctx.shadowColor = p.color;
-    ctx.shadowBlur = 22;
-    ctx.fillStyle = g;
-    ctx.beginPath();
-    ctx.arc(p.x,p.y,p.radius,0,Math.PI*2);
-    ctx.fill();
-
-    ctx.strokeStyle = "#b8e8ff55";
-    ctx.lineWidth = 2;
-    ctx.beginPath();
-    ctx.ellipse(p.x,p.y,p.radius*1.45,p.radius*.32,-.25,0,Math.PI*2);
-    ctx.stroke();
-    ctx.restore();
-  }
-
   // Estrelas
   for (const s of stars) {
     const alpha = s.alpha * (0.65 + Math.sin(s.twinkle)*0.35);
@@ -752,8 +706,6 @@ function drawPlayer() {
 
   ctx.save();
   ctx.translate(player.x, player.y);
-  ctx.rotate(player.tilt);
-
   // Luz da nave
   ctx.shadowColor = "#00cfff";
   ctx.shadowBlur = 24;
@@ -786,15 +738,17 @@ function drawPlayer() {
   ctx.strokeStyle = "#c4ffff";
   ctx.lineWidth = 1.5;
 
+  // Asas fazem a curva em rolagem: o corpo central permanece alinhado.
+  const wingBank = player.tilt * 25;
   ctx.beginPath();
   ctx.moveTo(0,-26);
-  ctx.lineTo(27,10);
-  ctx.lineTo(22,17);
+  ctx.lineTo(27,10 - wingBank);
+  ctx.lineTo(22,17 - wingBank * 0.8);
   ctx.lineTo(7,12);
   ctx.lineTo(0,20);
   ctx.lineTo(-7,12);
-  ctx.lineTo(-22,17);
-  ctx.lineTo(-27,10);
+  ctx.lineTo(-22,17 + wingBank * 0.8);
+  ctx.lineTo(-27,10 + wingBank);
   ctx.closePath();
   ctx.fill();
   ctx.stroke();
