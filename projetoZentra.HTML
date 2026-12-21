@@ -397,8 +397,7 @@ pauseButton.addEventListener("click", () => {
       pauseButton.textContent = "Ⅱ";
       lastTime = performance.now();
     };
-  } else {
-    message.style.display = "none";
+  } else {    message.style.display = "none";
     lastTime = performance.now();
   }
 });
@@ -798,7 +797,6 @@ function update(dt) {
           }
           break;
         }
-
         bullets.splice(i, 1);
         e.hp -= b.damage;
         addExplosion(b.x, b.y, e.type === "green" ? "#8dffad" : "#54edff", 4);
@@ -987,9 +985,7 @@ function drawPlayer() {
 
   ctx.save();
   ctx.translate(player.x, player.y);
-  // Inclina a nave inteira junto com o movimento: asas, soldas, casco e cabine
-  // permanecem alinhados durante as curvas para a esquerda e para a direita.
-  ctx.rotate(player.tilt);
+  // O casco central e a cabine permanecem nivelados; somente as asas acompanham a curva.
   // Luz da nave
   ctx.shadowColor = "#00cfff";
   ctx.shadowBlur = 24;
@@ -1013,14 +1009,16 @@ function drawPlayer() {
   ctx.fill();
 
   // Turbinas auxiliares montadas diretamente nas asas: acompanham a inclinação.
-  const wingBank = 0;
+  // Deslocamento vertical oposto das asas simula a rolagem sem tombar o nariz.
+  const wingBank = player.tilt * 18;
   const miniPulse = Math.sin(elapsed * 24) * 2.2;
   for (const side of [-1, 1]) {
     ctx.save();
     const mountX = side * 22;
     const mountY = 13 - side * wingBank * 0.8;
     ctx.translate(mountX, mountY);
-    // Detalhes presos à asa: não recebem rotação independente.
+    ctx.rotate(-side * player.tilt * 0.34);
+    // Detalhes presos à asa acompanham a inclinação da respectiva asa.
     const miniFlame = ctx.createLinearGradient(0, 1, 0, 20 + miniPulse);
     miniFlame.addColorStop(0, "#ffffff");
     miniFlame.addColorStop(0.28, "#66f5ff");
@@ -1197,8 +1195,7 @@ function drawPlayer() {
 
   // Carcaças das turbinas presas às respectivas asas, sem detalhes amarelos.
   for (const side of [-1, 1]) {
-    ctx.save();
-    const mountX = side * 22;
+    ctx.save();    const mountX = side * 22;
     const mountY = 13 - side * wingBank * 0.8;
     ctx.translate(mountX, mountY);
     ctx.rotate(-side * player.tilt * 0.34);
