@@ -291,7 +291,7 @@ function resetGame() {
     const j = Math.floor(Math.random() * (i + 1));
     [greenCandidates[i], greenCandidates[j]] = [greenCandidates[j], greenCandidates[i]];
   }
-  greenSpawnSlots = greenCandidates.slice(0, 6);
+  greenSpawnSlots = greenCandidates.slice(0, 12);
   spawnTimer = 1;
   fireTimer = 0;
   elapsed = 0;
@@ -775,11 +775,25 @@ function update(dt) {
         bullets.splice(i, 1);
         hit = true;
 
-        if (e.type === "green" && e.shieldHp > 0 && dy > e.size * 0.2 && Math.abs(dx) < e.size * 1.12) {
-          e.shieldHp--;
-          addExplosion(b.x, b.y, e.shieldHp > 0 ? "#64ff9a" : "#d9ffe6", 8);
-          if (e.shieldHp === 0) addExplosion(e.x, e.y + e.size * 0.72, "#ffffff", 18);
-          break;
+        if (e.type === "green" && e.shieldHp > 0) {
+          // Campo frontal: só absorve tiros que atingem a meia-lua voltada para o jogador.
+          const aimDx = e.diving ? e.diveVx : (e.aimX || player.x) - e.x;
+          const aimDy = e.diving ? e.diveVy : player.y - e.y;
+          const aimLength = Math.sqrt(aimDx * aimDx + aimDy * aimDy) || 1;
+          const frontX = aimDx / aimLength;
+          const frontY = aimDy / aimLength;
+          const shieldX = e.x + frontX * e.size * 0.78;
+          const shieldY = e.y + frontY * e.size * 0.78;
+          const shieldDx = b.x - shieldX;
+          const shieldDy = b.y - shieldY;
+          if (Math.sqrt(shieldDx * shieldDx + shieldDy * shieldDy) < e.size * 0.82) {
+            bullets.splice(i, 1);
+            e.shieldHp--;
+            addExplosion(b.x, b.y, e.shieldHp > 0 ? "#aaffc1" : "#eaffef", 8);
+            if (e.shieldHp === 0) addExplosion(shieldX, shieldY, "#ffffff", 18);
+            hit = true;
+            break;
+          }
         }
 
         e.hp -= b.damage;
@@ -1239,32 +1253,32 @@ function drawEnemy(e) {
   ctx.lineWidth = 0.8;
   ctx.stroke();
 
-  // Escudo frontal verde: três segmentos visíveis, que se apagam a cada impacto.
+  // Campo de força frontal em meia-lua: verde-claro, translúcido e pulsante.
   if (e.type === "green" && e.shieldHp > 0) {
     ctx.save();
-    ctx.shadowColor = "#6dff9d";
-    ctx.shadowBlur = 13;
-    ctx.strokeStyle = "#baffd0";
-    ctx.lineWidth = 2.4;
-    ctx.globalAlpha = 0.88;
+    const blink = 0.5 + 0.5 * Math.sin(elapsed * 8.5);
+    const strength = 0.16 + e.shieldHp * 0.075;
+    ctx.globalAlpha = strength + blink * 0.12;
+    ctx.shadowColor = "#9dffb5";
+    ctx.shadowBlur = 7 + blink * 5;
+    const field = ctx.createLinearGradient(0, -z * 1.28, 0, -z * 0.18);
+    field.addColorStop(0, "rgba(218,255,226,0.22)");
+    field.addColorStop(0.55, "rgba(151,255,180,0.15)");
+    field.addColorStop(1, "rgba(91,235,132,0.05)");
+    ctx.fillStyle = field;
     ctx.beginPath();
-    ctx.moveTo(-z * 0.82, z * 0.42);
-    ctx.quadraticCurveTo(0, z * 1.38, z * 0.82, z * 0.42);
-    ctx.stroke();
-    ctx.strokeStyle = "#38ff79";
-    ctx.lineWidth = 1.2;
+    ctx.moveTo(-z * 0.78, -z * 0.24);
+    ctx.quadraticCurveTo(-z * 0.72, -z * 1.18, 0, -z * 1.28);
+    ctx.quadraticCurveTo(z * 0.72, -z * 1.18, z * 0.78, -z * 0.24);
+    ctx.closePath();
+    ctx.fill();
+    ctx.strokeStyle = blink > 0.45 ? "#d9ffe2" : "#9bffb5";
+    ctx.lineWidth = 1.6 + blink * 0.45;
     ctx.beginPath();
-    ctx.moveTo(-z * 0.68, z * 0.48);
-    ctx.lineTo(-z * 0.48, z * 0.88);
-    ctx.lineTo(0, z * 1.12);
-    ctx.lineTo(z * 0.48, z * 0.88);
-    ctx.lineTo(z * 0.68, z * 0.48);
+    ctx.moveTo(-z * 0.78, -z * 0.24);
+    ctx.quadraticCurveTo(-z * 0.72, -z * 1.18, 0, -z * 1.28);
+    ctx.quadraticCurveTo(z * 0.72, -z * 1.18, z * 0.78, -z * 0.24);
     ctx.stroke();
-    ctx.shadowBlur = 0;
-    for (let shieldPart = 0; shieldPart < 3; shieldPart++) {
-      ctx.fillStyle = shieldPart < e.shieldHp ? "#caffdc" : "#244b35";
-      ctx.fillRect(-z * 0.48 + shieldPart * z * 0.34, z * 0.82, z * 0.25, 2.4);
-    }
     ctx.restore();
   }
 
