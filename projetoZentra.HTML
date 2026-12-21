@@ -111,17 +111,6 @@ html, body {
   letter-spacing: 2px;
   box-shadow: 0 0 25px #00aaff88;
 }
-#hint {
-  position: fixed;
-  z-index: 4;
-  bottom: max(14px, env(safe-area-inset-bottom));
-  width: 100%;
-  text-align: center;
-  color: #91b9df88;
-  font-size: 10px;
-  letter-spacing: 2px;
-  pointer-events: none;
-}
 </style>
 </head>
 <body>
@@ -146,7 +135,6 @@ html, body {
   </div>
 </div>
 
-<div id="hint">TOQUE E SEGURE PARA CONTROLAR E ATIRAR</div>
 
 <div id="message">
   <h1>ZENTRA</h1>
@@ -228,16 +216,20 @@ function resize() {
 
 function createStars() {
   stars = [];
-  const count = Math.max(65, Math.floor(W * H / 6500));
+  // Camadas densas de estrelas: pontos pequenos e distantes, médios e alguns brilhantes.
+  const count = Math.max(190, Math.floor(W * H / 2600));
 
   for (let i = 0; i < count; i++) {
+    const depth = Math.random();
     stars.push({
       x: Math.random() * W,
       y: Math.random() * H,
-      size: Math.random() * 1.8 + 0.3,
-      speed: Math.random() * 90 + 25,
-      alpha: Math.random() * 0.7 + 0.2,
-      twinkle: Math.random() * 5
+      size: depth < 0.68 ? Math.random() * 0.85 + 0.25 : depth < 0.94 ? Math.random() * 1.25 + 0.8 : Math.random() * 1.5 + 1.5,
+      speed: 12 + depth * 48,
+      alpha: 0.18 + Math.random() * 0.78,
+      twinkle: Math.random() * Math.PI * 2,
+      twinkleSpeed: 0.7 + Math.random() * 2.8,
+      tint: Math.random() < 0.16 ? "180,210,255" : Math.random() < 0.12 ? "255,232,205" : "220,238,255"
     });
   }
 }
@@ -475,11 +467,13 @@ function update(dt) {
   // Fundo em movimento
   for (const star of stars) {
     star.y += star.speed * dt;
-    star.twinkle += dt * 3;
+    star.twinkle += dt * star.twinkleSpeed;
 
     if (star.y > H) {
       star.y = -3;
       star.x = Math.random() * W;
+      star.alpha = 0.18 + Math.random() * 0.78;
+      star.twinkle = Math.random() * Math.PI * 2;
     }
   }
 
@@ -665,21 +659,23 @@ function drawBackground() {
   ctx.fillStyle = nebula2;
   ctx.fillRect(0,0,W,H);
 
-  // Estrelas
+  // Estrelas em várias profundidades, com brilho que pulsa e some de forma irregular.
   for (const s of stars) {
-    const alpha = s.alpha * (0.65 + Math.sin(s.twinkle)*0.35);
-    ctx.fillStyle = `rgba(190,225,255,${alpha})`;
+    const pulse = (Math.sin(s.twinkle) + 1) * 0.5;
+    const alpha = Math.max(0.025, s.alpha * (0.08 + Math.pow(pulse, 2.2) * 0.92));
+    ctx.fillStyle = `rgba(${s.tint},${alpha})`;
     ctx.beginPath();
     ctx.arc(s.x,s.y,s.size,0,Math.PI*2);
     ctx.fill();
 
-    if (s.size > 1.5) {
-      ctx.strokeStyle = `rgba(100,190,255,${alpha*.4})`;
+    if (s.size > 2.25) {
+      ctx.strokeStyle = `rgba(155,210,255,${alpha * 0.48})`;
+      ctx.lineWidth = 0.7;
       ctx.beginPath();
-      ctx.moveTo(s.x-3,s.y);
-      ctx.lineTo(s.x+3,s.y);
-      ctx.moveTo(s.x,s.y-3);
-      ctx.lineTo(s.x,s.y+3);
+      ctx.moveTo(s.x - s.size * 2.2,s.y);
+      ctx.lineTo(s.x + s.size * 2.2,s.y);
+      ctx.moveTo(s.x,s.y - s.size * 2.2);
+      ctx.lineTo(s.x,s.y + s.size * 2.2);
       ctx.stroke();
     }
   }
@@ -711,6 +707,26 @@ function drawPlayer() {
   ctx.lineTo(13, 12);
   ctx.closePath();
   ctx.fill();
+
+  // Duas turbinas auxiliares, menores, com chamas próprias e pulsantes.
+  const miniPulse = Math.sin(elapsed * 24) * 2.2;
+  for (const side of [-1, 1]) {
+    const tx = side * 15;
+    const miniFlame = ctx.createLinearGradient(tx, 12, tx, 31 + miniPulse);
+    miniFlame.addColorStop(0, "#ffffff");
+    miniFlame.addColorStop(0.28, "#66f5ff");
+    miniFlame.addColorStop(0.7, "#328cff");
+    miniFlame.addColorStop(1, "#a52dff");
+    ctx.fillStyle = miniFlame;
+    ctx.beginPath();
+    ctx.moveTo(tx - 3.5, 11);
+    ctx.lineTo(tx - 2, 25 + miniPulse);
+    ctx.lineTo(tx, 20);
+    ctx.lineTo(tx + 2, 25 - miniPulse);
+    ctx.lineTo(tx + 3.5, 11);
+    ctx.closePath();
+    ctx.fill();
+  }
 
   // Asas laterais
   const wing = ctx.createLinearGradient(-25,0,25,0);
@@ -774,6 +790,19 @@ function drawPlayer() {
   ctx.fillStyle = "#ffdc65";
   ctx.fillRect(-18, 7 + wingBank * 0.65, 5, 3);
   ctx.fillRect(13, 7 - wingBank * 0.65, 5, 3);
+
+  // Carcaças metálicas das duas turbinas pequenas.
+  for (const side of [-1, 1]) {
+    ctx.fillStyle = "#244b91";
+    ctx.strokeStyle = "#b9faff";
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.roundRect(side * 15 - 3.5, 8, 7, 7, 2);
+    ctx.fill();
+    ctx.stroke();
+    ctx.fillStyle = "#ffdc65";
+    ctx.fillRect(side * 15 - 1, 10, 2, 3);
+  }
 
   ctx.fillStyle = "#7affff";
   ctx.fillRect(-2,2,4,10);
