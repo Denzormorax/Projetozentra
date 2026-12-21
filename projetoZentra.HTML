@@ -1758,7 +1758,7 @@ function draw() {
     player.tilt = 0;
     ctx.save();
     ctx.translate(player.x, player.y);
-    const shipScale = Math.min(2.45, Math.max(1.65, W / 175));
+    const shipScale = Math.min(2.70, Math.max(1.82, W / 175));
     ctx.scale(shipScale, shipScale);
     ctx.translate(-player.x, -player.y);
     drawPlayer();
