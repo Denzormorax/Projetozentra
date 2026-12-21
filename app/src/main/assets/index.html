@@ -168,6 +168,7 @@ let elapsed = 0;
 let score = 0;
 let lives = 3;
 let totalSpawned = 0;
+let specialSpawnSlots = [];
 let spawnTimer = 0;
 let fireTimer = 0;
 let shake = 0;
@@ -264,6 +265,12 @@ function resetGame() {
   score = 0;
   lives = 3;
   totalSpawned = 0;
+  specialSpawnSlots = Array.from({length:100}, (_, i) => i);
+  for (let i = specialSpawnSlots.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [specialSpawnSlots[i], specialSpawnSlots[j]] = [specialSpawnSlots[j], specialSpawnSlots[i]];
+  }
+  specialSpawnSlots = specialSpawnSlots.slice(0, 15);
   spawnTimer = 1;
   fireTimer = 0;
   elapsed = 0;
@@ -378,25 +385,33 @@ pauseButton.addEventListener("click", () => {
 function spawnEnemy() {
   if (totalSpawned >= 100) return;
 
+  const spawnIndex = totalSpawned;
+  const special = specialSpawnSlots.includes(spawnIndex);
   const type = Math.random();
-  let enemyType = "normal";
+  let enemyType = special ? "blue" : "normal";
 
-  if (type > 0.78) enemyType = "fast";
-  else if (type > 0.53) enemyType = "heavy";
+  if (!special) {
+    if (type > 0.78) enemyType = "fast";
+    else if (type > 0.53) enemyType = "heavy";
+  }
 
-  const size = enemyType === "heavy" ? 23 : enemyType === "fast" ? 15 : 18;
+  const size = enemyType === "blue" ? 25 : enemyType === "heavy" ? 23 : enemyType === "fast" ? 15 : 18;
+  const hp = enemyType === "blue" ? 12 : enemyType === "heavy" ? 4 : enemyType === "fast" ? 1 : 2;
 
   enemies.push({
     x: 28 + Math.random() * Math.max(1, W - 56),
-    y: -40,
+    y: enemyType === "blue" ? -40 : -40,
     size,
     type: enemyType,
-    hp: enemyType === "heavy" ? 4 : enemyType === "fast" ? 1 : 2,
-    maxHp: enemyType === "heavy" ? 4 : enemyType === "fast" ? 1 : 2,
-    speed: enemyType === "heavy" ? 65 : enemyType === "fast" ? 145 : 90,
+    hp,
+    maxHp: hp,
+    speed: enemyType === "blue" ? 0 : enemyType === "heavy" ? 65 : enemyType === "fast" ? 145 : 90,
     phase: Math.random() * 6,
-    shoot: 1.2 + Math.random() * 2,
-    color: enemyType === "heavy" ? "#ff9d34" : enemyType === "fast" ? "#ff4bd8" : "#ff4c65"
+    shoot: enemyType === "blue" ? 0.8 : 1.2 + Math.random() * 2,
+    color: enemyType === "blue" ? "#168dff" : enemyType === "heavy" ? "#ffcf36" : enemyType === "fast" ? "#ff4bd8" : "#ff4c65",
+    special: enemyType === "blue",
+    specialTimer: 15,
+    diving: false
   });
 
   totalSpawned++;
@@ -419,14 +434,15 @@ function enemyShoot(enemy) {
   const dx = player.x - enemy.x;
   const dy = player.y - enemy.y;
   const length = Math.sqrt(dx * dx + dy * dy) || 1;
-  const speed = enemy.type === "heavy" ? 185 : 155;
+  const speed = enemy.type === "blue" ? 175 : enemy.type === "heavy" ? 185 : 155;
 
   enemyBullets.push({
     x: enemy.x,
     y: enemy.y + enemy.size,
     vx: dx / length * speed * 0.35,
     vy: speed,
-    radius: enemy.type === "heavy" ? 6 : 4
+    radius: enemy.type === "blue" ? 5 : enemy.type === "heavy" ? 6 : 4,
+    color: enemy.type === "blue" ? "#45c8ff" : "#ff3b08"
   });
 }
 
@@ -529,17 +545,37 @@ function update(dt) {
     const e = enemies[i];
     e.phase += dt * (e.type === "fast" ? 3.5 : 1.7);
 
-    e.y += e.speed * dt;
-    e.x += Math.sin(e.phase) * (e.type === "fast" ? 95 : 45) * dt;
-    e.x = Math.max(e.size, Math.min(W - e.size, e.x));
+    if (e.special) {
+      if (!e.diving) {
+        e.y += (H * 0.17 - e.y) * Math.min(1, dt * 3.2);
+        e.x += (player.x - e.x) * Math.min(1, dt * 1.65);
+        e.specialTimer -= dt;
+        if (e.specialTimer <= 0) {
+          e.diving = true;
+          const dx = player.x - e.x;
+          const dy = player.y - e.y;
+          const len = Math.sqrt(dx * dx + dy * dy) || 1;
+          e.diveVx = dx / len * 560;
+          e.diveVy = dy / len * 560;
+          addExplosion(e.x, e.y, "#42baff", 10);
+        }
+      } else {
+        e.x += e.diveVx * dt;
+        e.y += e.diveVy * dt;
+      }
+    } else {
+      e.y += e.speed * dt;
+      e.x += Math.sin(e.phase) * (e.type === "fast" ? 95 : 45) * dt;
+    }
+    e.x = Math.max(-e.size, Math.min(W + e.size, e.x));
 
     e.shoot -= dt;
-    if (e.shoot <= 0 && e.y > 20 && e.y < H * 0.65) {
+    if (e.shoot <= 0 && e.y > 20 && e.y < H * 0.85) {
       enemyShoot(e);
-      e.shoot = e.type === "heavy" ? 1.2 : 2.1 + Math.random() * 1.4;
+      e.shoot = e.type === "blue" ? 1.05 : e.type === "heavy" ? 1.2 : 2.1 + Math.random() * 1.4;
     }
 
-    if (e.y > H + 50) {
+    if (e.y > H + 50 || e.x < -e.size * 2 || e.x > W + e.size * 2) {
       enemies.splice(i, 1);
       continue;
     }
@@ -582,7 +618,7 @@ function update(dt) {
 
         if (e.hp <= 0) {
           addExplosion(e.x, e.y, e.color, e.type === "heavy" ? 32 : 20);
-          score += e.type === "heavy" ? 40 : e.type === "fast" ? 20 : 10;
+          score += e.type === "blue" ? 100 : e.type === "heavy" ? 40 : e.type === "fast" ? 20 : 10;
           enemies.splice(j, 1);
           updateHUD();
         }
@@ -1008,7 +1044,7 @@ function drawEnemy(e) {
     ctx.shadowBlur = 0;
     ctx.fillStyle = "#1c1731";
     ctx.fillRect(-z, -z - 8, z * 2, 3);
-    ctx.fillStyle = "#ff587d";
+    ctx.fillStyle = e.type === "blue" ? "#39caff" : "#ff587d";
     ctx.fillRect(-z, -z - 8, z * 2 * (e.hp / e.maxHp), 3);
   }
 
@@ -1030,20 +1066,21 @@ function drawBullets() {
   for (const b of enemyBullets) {
     ctx.save();
     // Projétil vermelho-fogo: núcleo quente, corpo alongado e halo intenso.
-    ctx.shadowColor = "#ff2600";
+    const shotColor = b.color || "#ff3b08";
+    ctx.shadowColor = shotColor;
     ctx.shadowBlur = 22;
     const shot = ctx.createLinearGradient(b.x, b.y - b.radius * 3, b.x, b.y + b.radius * 2);
     shot.addColorStop(0, "rgba(255,70,12,0)");
-    shot.addColorStop(0.25, "#ff3b08");
-    shot.addColorStop(0.72, "#ff1d08");
-    shot.addColorStop(1, "#ffb52e");
+    shot.addColorStop(0.25, shotColor);
+    shot.addColorStop(0.72, shotColor);
+    shot.addColorStop(1, b.color ? "#d9f7ff" : "#ffb52e");
     ctx.fillStyle = shot;
     ctx.beginPath();
     ctx.ellipse(b.x, b.y, b.radius * 0.9, b.radius * 2.8, 0, 0, Math.PI * 2);
     ctx.fill();
-    ctx.shadowColor = "#fff0a0";
+    ctx.shadowColor = b.color ? "#d9f7ff" : "#fff0a0";
     ctx.shadowBlur = 8;
-    ctx.fillStyle = "#fff1bd";
+    ctx.fillStyle = b.color ? "#ffffff" : "#fff1bd";
     ctx.beginPath();
     ctx.ellipse(b.x, b.y + b.radius * 0.35, b.radius * 0.35, b.radius * 1.15, 0, 0, Math.PI * 2);
     ctx.fill();
