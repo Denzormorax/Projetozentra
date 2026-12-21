@@ -111,6 +111,87 @@ html, body {
   letter-spacing: 2px;
   box-shadow: 0 0 25px #00aaff88;
 }
+
+/* MENU PRINCIPAL — hangar de preparação */
+#hud { display:none; }
+#mainMenu {
+  position:fixed; inset:0; z-index:8; overflow:hidden;
+  display:flex; flex-direction:column; align-items:center;
+  color:#eaf8ff; pointer-events:none;
+  padding: max(22px, env(safe-area-inset-top)) 18px max(18px, env(safe-area-inset-bottom));
+  background:linear-gradient(180deg,rgba(2,7,22,.38),rgba(2,8,24,.08) 48%,rgba(1,5,17,.62));
+}
+#mainMenu .brand {
+  margin-top:2px; font-size:clamp(27px,7vw,42px); line-height:1;
+  font-weight:1000; letter-spacing:clamp(5px,1.5vw,10px);
+  color:#e7fbff; text-shadow:0 0 9px #42cfff,0 0 27px #087dff,0 0 48px #164cff;
+}
+#mainMenu .subtitle {
+  margin-top:8px; font-size:9px; letter-spacing:4px;
+  color:#8cbbe9; text-shadow:0 0 10px #178bff;
+}
+#mainMenu .ship-caption {
+  position:absolute; top:18%; left:50%; transform:translateX(-50%);
+  font-size:9px; letter-spacing:3px; color:#8bbde8; opacity:.78;
+  white-space:nowrap;
+}
+#mainMenu .loadout {
+  position:absolute; top:59%; left:0; right:0;
+  display:flex; justify-content:space-between; align-items:center;
+  padding:0 clamp(26px,10vw,62px);
+}
+#mainMenu .plus-slot {
+  pointer-events:auto; width:clamp(48px,13vw,62px); aspect-ratio:1;
+  border-radius:50%; border:1.5px solid #62dfff;
+  color:#d9faff; font-size:34px; font-weight:300; line-height:1;
+  background:radial-gradient(circle at 35% 28%,#245b83dd,#071a35ee 72%);
+  box-shadow:0 0 10px #12bfff99,inset 0 0 13px #1a9fff66;
+  text-shadow:0 0 12px #5deaff;
+}
+#mainMenu .bottom-actions {
+  pointer-events:auto; position:absolute; left:0; right:0; bottom:max(22px,env(safe-area-inset-bottom));
+  display:grid; grid-template-columns:1fr 1fr 1fr; align-items:center;
+  padding:0 clamp(16px,5vw,34px); gap:10px;
+}
+#mainMenu button { font-family:Arial,sans-serif; cursor:pointer; }
+#mainMenu #start {
+  grid-column:2; justify-self:center; width:min(100%,190px);
+  min-height:58px; margin:0; padding:14px 18px;
+  border:1px solid #a5f4ff; border-radius:17px;
+  color:#f4fdff; font-size:clamp(15px,4vw,19px); font-weight:1000;
+  letter-spacing:2px;
+  background:linear-gradient(180deg,#36cfff 0%,#0876e9 55%,#073b9f 100%);
+  box-shadow:0 0 10px #2bdcff,0 0 25px #087effbb,inset 0 1px 8px #eaffff99;
+  text-shadow:0 1px 4px #00336b;
+}
+#mainMenu #shopButton {
+  grid-column:3; justify-self:end; width:min(100%,128px); min-height:50px;
+  border:1px solid #6c9fc9; border-radius:15px; padding:12px 15px;
+  color:#d8edff; font-size:14px; font-weight:900; letter-spacing:1.5px;
+  background:linear-gradient(180deg,#1b3558ee,#09172eee);
+  box-shadow:0 0 13px #167bba55,inset 0 1px 5px #b5e8ff33;
+}
+#mainMenu .menu-footnote {
+  position:absolute; bottom: max(84px, calc(env(safe-area-inset-bottom) + 78px));
+  color:#7296b8; font-size:8px; letter-spacing:2px; opacity:.65;
+}
+#mainMenu .menu-toast {
+  position:absolute; bottom: max(145px, calc(env(safe-area-inset-bottom) + 140px));
+  padding:9px 16px; border:1px solid #50cfff88; border-radius:20px;
+  color:#dffaff; background:#06152beF; font-size:11px; letter-spacing:1px;
+  opacity:0; transform:translateY(5px); transition:opacity .2s,transform .2s;
+}
+#mainMenu .menu-toast.show { opacity:1; transform:translateY(0); }
+@media (max-height:520px) {
+  #mainMenu .brand { font-size:25px; }
+  #mainMenu .subtitle { margin-top:4px; }
+  #mainMenu .ship-caption { top:15%; }
+  #mainMenu .loadout { top:58%; }
+  #mainMenu .bottom-actions { bottom:12px; }
+  #mainMenu #start { min-height:48px; }
+  #mainMenu .menu-footnote { display:none; }
+}
+
 </style>
 </head>
 <body>
@@ -136,13 +217,22 @@ html, body {
 </div>
 
 
-<div id="message">
-  <h1>ZENTRA</h1>
-  <p>Prepare sua nave para uma batalha espacial!<br><br>
-  Toque e segure em qualquer lugar da tela para movimentar a nave e disparar automaticamente.<br>
-  Soltou o dedo? Os disparos param.</p>
-  <button id="start">INICIAR BATALHA</button>
+<div id="mainMenu">
+  <div class="brand">ZENTRA</div>
+  <div class="subtitle">HANGAR DE COMBATE</div>
+  <div class="ship-caption">NAVE DE COMBATE • PRONTA</div>
+  <div class="loadout">
+    <button class="plus-slot" id="leftSubweapon" aria-label="Adicionar sub-arma esquerda">+</button>
+    <button class="plus-slot" id="rightSubweapon" aria-label="Adicionar sub-arma direita">+</button>
+  </div>
+  <div class="menu-toast" id="menuToast">SUB-ARMAS EM BREVE</div>
+  <div class="menu-footnote">SISTEMAS DA NAVE • ONLINE</div>
+  <div class="bottom-actions">
+    <button id="start">BATALHA</button>
+    <button id="shopButton">LOJA</button>
+  </div>
 </div>
+<div id="message" style="display:none"></div>
 
 <script>
 (() => {
@@ -156,6 +246,9 @@ const enemiesEl = document.getElementById("enemies");
 const livesEl = document.getElementById("lives");
 const message = document.getElementById("message");
 const startButton = document.getElementById("start");
+const mainMenu = document.getElementById("mainMenu");
+const menuToast = document.getElementById("menuToast");
+const shopButton = document.getElementById("shopButton");
 const pauseButton = document.getElementById("pause");
 
 let W = 0, H = 0, DPR = 1;
@@ -164,6 +257,7 @@ let paused = false;
 let gameOver = false;
 let lastTime = 0;
 let elapsed = 0;
+let menuElapsed = 0;
 
 let score = 0;
 let lives = 3;
@@ -316,6 +410,8 @@ function resetGame() {
   pointerDown = false;
 
   message.style.display = "none";
+  mainMenu.style.display = "none";
+  document.getElementById("hud").style.display = "flex";
   pauseButton.textContent = "Ⅱ";
   updateHUD();
 }
@@ -372,6 +468,16 @@ canvas.addEventListener("lostpointercapture", () => {
 });
 
 startButton.addEventListener("click", resetGame);
+
+function showMenuToast(label) {
+  menuToast.textContent = label;
+  menuToast.classList.add("show");
+  clearTimeout(showMenuToast.timer);
+  showMenuToast.timer = setTimeout(() => menuToast.classList.remove("show"), 1500);
+}
+document.getElementById("leftSubweapon").addEventListener("click", () => showMenuToast("SUB-ARMAS EM BREVE"));
+document.getElementById("rightSubweapon").addEventListener("click", () => showMenuToast("SUB-ARMAS EM BREVE"));
+shopButton.addEventListener("click", () => showMenuToast("LOJA EM BREVE"));
 
 pauseButton.addEventListener("click", () => {
   if (!running || gameOver) return;
@@ -1542,6 +1648,93 @@ function drawEffects() {
   ctx.restore();
 }
 
+
+function drawHangar() {
+  // Estrutura do hangar em linhas vetoriais leves, sem imagens ou filtros pesados.
+  const pulse = 0.72 + Math.sin(menuElapsed * 1.1) * 0.12;
+  ctx.save();
+  const topY = H * 0.17;
+  const floorY = H * 0.78;
+  const cx = W * 0.5;
+
+  // Painel traseiro e moldura arquitetônica.
+  const wall = ctx.createLinearGradient(0, topY, 0, floorY);
+  wall.addColorStop(0, "rgba(12,35,67,0.12)");
+  wall.addColorStop(0.55, "rgba(9,29,56,0.30)");
+  wall.addColorStop(1, "rgba(2,10,27,0.06)");
+  ctx.fillStyle = wall;
+  ctx.fillRect(W * 0.08, topY, W * 0.84, floorY - topY);
+
+  ctx.strokeStyle = "rgba(53,166,231,0.38)";
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.moveTo(W * 0.08, floorY);
+  ctx.lineTo(W * 0.08, topY + 22);
+  ctx.lineTo(W * 0.19, topY);
+  ctx.lineTo(W * 0.81, topY);
+  ctx.lineTo(W * 0.92, topY + 22);
+  ctx.lineTo(W * 0.92, floorY);
+  ctx.stroke();
+
+  // Trilhos verticais e luzes laterais.
+  for (const side of [-1, 1]) {
+    const x = cx + side * W * 0.37;
+    const glow = ctx.createLinearGradient(x - 5, 0, x + 5, 0);
+    glow.addColorStop(0, "rgba(25,132,255,0)");
+    glow.addColorStop(0.5, "rgba(60,206,255," + (0.22 * pulse) + ")");
+    glow.addColorStop(1, "rgba(25,132,255,0)");
+    ctx.fillStyle = glow;
+    ctx.fillRect(x - 7, topY + 30, 14, floorY - topY - 40);
+    ctx.strokeStyle = "rgba(79,187,255,0.35)";
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.moveTo(x - 18, topY + 34);
+    ctx.lineTo(x - 18, floorY - 20);
+    ctx.moveTo(x + 18, topY + 34);
+    ctx.lineTo(x + 18, floorY - 20);
+    ctx.stroke();
+    for (let k = 0; k < 4; k++) {
+      ctx.fillStyle = "rgba(100,220,255," + (0.35 + pulse * 0.25) + ")";
+      ctx.fillRect(x - 2, topY + 55 + k * 54, 4, 13);
+    }
+  }
+
+  // Piso em perspectiva e plataforma de sustentação.
+  const floor = ctx.createLinearGradient(0, floorY, 0, H);
+  floor.addColorStop(0, "rgba(15,48,78,0.05)");
+  floor.addColorStop(1, "rgba(2,8,21,0.78)");
+  ctx.fillStyle = floor;
+  ctx.fillRect(0, floorY, W, H - floorY);
+  ctx.strokeStyle = "rgba(53,158,222,0.22)";
+  ctx.lineWidth = 1;
+  ctx.beginPath();
+  ctx.moveTo(0, H * 0.96);
+  ctx.lineTo(cx, floorY + 8);
+  ctx.lineTo(W, H * 0.96);
+  for (let i = 1; i <= 5; i++) {
+    const y = floorY + (H - floorY) * i / 6;
+    ctx.moveTo(W * 0.08, y);
+    ctx.lineTo(W * 0.92, y);
+  }
+  ctx.stroke();
+
+  const platformY = H * 0.72;
+  ctx.shadowColor = "#1abfff";
+  ctx.shadowBlur = 15 * pulse;
+  ctx.strokeStyle = "rgba(85,220,255,0.8)";
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.ellipse(cx, platformY, W * 0.22, Math.max(10, H * 0.027), 0, 0, Math.PI * 2);
+  ctx.stroke();
+  ctx.shadowBlur = 0;
+  ctx.strokeStyle = "rgba(58,132,198,0.42)";
+  ctx.lineWidth = 5;
+  ctx.beginPath();
+  ctx.ellipse(cx, platformY + 5, W * 0.27, Math.max(12, H * 0.035), 0, 0, Math.PI * 2);
+  ctx.stroke();
+  ctx.restore();
+}
+
 function draw() {
   ctx.setTransform(DPR,0,0,DPR,0,0);
   ctx.clearRect(0,0,W,H);
@@ -1557,11 +1750,28 @@ function draw() {
 
   drawBackground();
 
-  for (const e of enemies) drawEnemy(e);
+  if (!running && !gameOver) {
+    drawHangar();
+    const floatY = H * 0.455 + Math.sin(menuElapsed * 0.72) * Math.min(8, H * 0.012);
+    player.x = W * 0.5;
+    player.y = floatY;
+    player.tilt = 0;
+    ctx.save();
+    ctx.translate(player.x, player.y);
+    const shipScale = Math.min(2.45, Math.max(1.65, W / 175));
+    ctx.scale(shipScale, shipScale);
+    ctx.translate(-player.x, -player.y);
+    drawPlayer();
+    ctx.restore();
+  } else {
+    for (const e of enemies) drawEnemy(e);
+  }
 
-  drawBullets();
-  drawEffects();
-  drawPlayer();
+  if (running || gameOver) {
+    drawBullets();
+    drawEffects();
+    drawPlayer();
+  }
 
   ctx.restore();
 }
@@ -1573,6 +1783,7 @@ function loop(timestamp) {
   lastTime = timestamp;
 
   if (running && !paused) update(dt);
+  else if (!gameOver) menuElapsed += dt;
   draw();
 
   requestAnimationFrame(loop);
