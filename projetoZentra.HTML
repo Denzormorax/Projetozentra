@@ -451,7 +451,7 @@ function spawnEnemy() {
     greenAimTimer: 5,
     greenEntering: enemyType === "green",
     greenEntrySpeed: 180,
-    shieldHp: enemyType === "green" ? 8 : 0,
+    shieldHp: enemyType === "green" ? 12 : 0,
     diving: false
   });
 
@@ -507,7 +507,15 @@ function enemyShoot(enemy) {
   });
 }
 
-const MAX_ACTIVE_PARTICLES = 720;\nconst MAX_ACTIVE_EXPLOSIONS = 96;\n\nfunction trimEffectLoad() {\n  if (particles.length > MAX_ACTIVE_PARTICLES) particles.splice(0, particles.length - MAX_ACTIVE_PARTICLES);\n  if (explosions.length > MAX_ACTIVE_EXPLOSIONS) explosions.splice(0, explosions.length - MAX_ACTIVE_EXPLOSIONS);\n}\n\nfunction addExplosion(x, y, color, amount = 18) {
+const MAX_ACTIVE_PARTICLES = 720;
+const MAX_ACTIVE_EXPLOSIONS = 96;
+
+function trimEffectLoad() {
+  if (particles.length > MAX_ACTIVE_PARTICLES) particles.splice(0, particles.length - MAX_ACTIVE_PARTICLES);
+  if (explosions.length > MAX_ACTIVE_EXPLOSIONS) explosions.splice(0, explosions.length - MAX_ACTIVE_EXPLOSIONS);
+}
+
+function addExplosion(x, y, color, amount = 18) {
   explosions.push({
     x, y, radius: 2, maxRadius: 25 + Math.random() * 18,
     life: 0.35, maxLife: 0.35, color, kind: "hit"
@@ -773,15 +781,18 @@ function update(dt) {
       const dx = b.x - e.x;
       const dy = b.y - e.y;
 
-      const hitRadius = (e.type === "green" ? e.size * 1.5 : e.size) + b.radius;\n      if (dx * dx + dy * dy < hitRadius * hitRadius) {
+      const hitRadius = (e.type === "green" ? e.size * 1.5 : e.size) + b.radius;
+      if (dx * dx + dy * dy < hitRadius * hitRadius) {
         hit = true;
 
         // O escudo do Caçador Verde cobre toda a nave: qualquer impacto
         // no corpo, asas ou laterais consome o escudo, nunca o HP do inimigo.
+        // Escudo do Caçador Verde: enquanto ativo, o projétil só atinge
+        // o campo de força. O casco não recebe dano e a nave não pode explodir.
         if (e.type === "green" && e.shieldHp > 0) {
           bullets.splice(i, 1);
           e.shieldHp = Math.max(0, e.shieldHp - b.damage);
-          addExplosion(b.x, b.y, e.shieldHp > 0 ? "#aaffc1" : "#eaffef", 8);
+          addExplosion(b.x, b.y, "#aaffc1", 8);
           if (e.shieldHp === 0) {
             addExplosion(e.x, e.y, "#ffffff", 18);
           }
@@ -790,7 +801,7 @@ function update(dt) {
 
         bullets.splice(i, 1);
         e.hp -= b.damage;
-        addExplosion(b.x, b.y, "#54edff", 4);
+        addExplosion(b.x, b.y, e.type === "green" ? "#8dffad" : "#54edff", 4);
 
         if (e.hp <= 0) {
           addShipExplosion(e.x, e.y, e.color, e.size);
@@ -819,7 +830,8 @@ function update(dt) {
     const dx = b.x - player.x;
     const dy = b.y - player.y;
 
-    const hitRadius = player.radius + b.radius;\n    if (dx * dx + dy * dy < hitRadius * hitRadius) {
+    const hitRadius = player.radius + b.radius;
+    if (dx * dx + dy * dy < hitRadius * hitRadius) {
       enemyBullets.splice(i, 1);
       damagePlayer();
     }
