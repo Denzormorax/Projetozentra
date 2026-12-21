@@ -172,6 +172,7 @@ const WAVE_SIZE = 50;
 let totalSpawned = 0;
 let resolvedEnemies = 0;
 let specialSpawnSlots = [];
+let greenSpawnSlots = [];
 let spawnTimer = 0;
 let intermissionTimer = 0;
 let victorySequence = false;
@@ -283,6 +284,14 @@ function resetGame() {
     [specialSpawnSlots[i], specialSpawnSlots[j]] = [specialSpawnSlots[j], specialSpawnSlots[i]];
   }
   specialSpawnSlots = specialSpawnSlots.slice(0, 23);
+  // Caçadores verdes aparecem em vagas aleatórias, separados dos azuis.
+  const greenCandidates = Array.from({length:TOTAL_ENEMIES - 15}, (_, i) => i + 15)
+    .filter(index => !specialSpawnSlots.includes(index));
+  for (let i = greenCandidates.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [greenCandidates[i], greenCandidates[j]] = [greenCandidates[j], greenCandidates[i]];
+  }
+  greenSpawnSlots = greenCandidates.slice(0, 6);
   spawnTimer = 1;
   fireTimer = 0;
   elapsed = 0;
@@ -398,7 +407,11 @@ function spawnEnemy() {
   if (totalSpawned >= TOTAL_ENEMIES || intermissionTimer > 0) return;
 
   const spawnIndex = totalSpawned;
+  const greenSpecial = greenSpawnSlots.includes(spawnIndex);
   const special = specialSpawnSlots.includes(spawnIndex);
+
+  // Só um Caçador Verde pode ficar ativo por vez.
+  if (greenSpecial && enemies.some(enemy => enemy.type === "green")) return;
 
   // Os especiais aguardam uma vaga: nunca haverá mais de dois azuis ativos.
   const activeBlue = enemies.reduce((count, enemy) => count + (enemy.special ? 1 : 0), 0);
@@ -412,29 +425,31 @@ function spawnEnemy() {
   }
 
   const type = Math.random();
-  let enemyType = special ? "blue" : "normal";
+  let enemyType = greenSpecial ? "green" : special ? "blue" : "normal";
 
-  if (!special) {
+  if (!special && !greenSpecial) {
     if (type > 0.78) enemyType = "fast";
     else if (type > 0.53) enemyType = "heavy";
   }
 
-  const size = enemyType === "blue" ? 25 : enemyType === "heavy" ? 23 : enemyType === "fast" ? 15 : 18;
-  const hp = enemyType === "blue" ? 12 : enemyType === "heavy" ? 4 : enemyType === "fast" ? 1 : 2;
+  const size = enemyType === "blue" ? 25 : enemyType === "heavy" ? 23 : (enemyType === "fast" || enemyType === "green") ? 15 : 18;
+  const hp = enemyType === "blue" ? 12 : enemyType === "heavy" ? 4 : enemyType === "fast" || enemyType === "green" ? 1 : 2;
 
   enemies.push({
     x: 28 + Math.random() * Math.max(1, W - 56),
-    y: enemyType === "blue" ? -40 : -40,
+    y: enemyType === "green" ? H * 0.18 : -40,
     size,
     type: enemyType,
     hp,
     maxHp: hp,
-    speed: enemyType === "blue" ? 0 : enemyType === "heavy" ? 65 : enemyType === "fast" ? 145 : 90,
+    speed: enemyType === "blue" || enemyType === "green" ? 0 : enemyType === "heavy" ? 65 : enemyType === "fast" ? 145 : 90,
     phase: Math.random() * 6,
-    shoot: enemyType === "blue" ? 0.8 : 1.2 + Math.random() * 2,
-    color: enemyType === "blue" ? "#168dff" : enemyType === "heavy" ? "#ffcf36" : enemyType === "fast" ? "#ff4bd8" : "#ff4c65",
+    shoot: enemyType === "blue" || enemyType === "green" ? 999 : 1.2 + Math.random() * 2,
+    color: enemyType === "green" ? "#38d66b" : enemyType === "blue" ? "#168dff" : enemyType === "heavy" ? "#ffcf36" : enemyType === "fast" ? "#ff4bd8" : "#ff4c65",
     special: enemyType === "blue",
     specialTimer: 15,
+    greenAimTimer: 5,
+    shieldHp: enemyType === "green" ? 3 : 0,
     diving: false
   });
 
@@ -656,7 +671,25 @@ function update(dt) {
     const e = enemies[i];
     e.phase += dt * (e.type === "fast" ? 3.5 : 1.7);
 
-    if (e.special) {
+    if (e.type === "green") {
+      if (!e.diving) {
+        // Fica imóvel por cinco segundos, acompanhando a posição da nave com a mira.
+        e.greenAimTimer -= dt;
+        e.aimX = player.x;
+        if (e.greenAimTimer <= 0) {
+          e.diving = true;
+          const dx = player.x - e.x;
+          const dy = player.y - e.y;
+          const len = Math.sqrt(dx * dx + dy * dy) || 1;
+          e.diveVx = dx / len * 620;
+          e.diveVy = dy / len * 620;
+          addExplosion(e.x, e.y, "#55ff8a", 12);
+        }
+      } else {
+        e.x += e.diveVx * dt;
+        e.y += e.diveVy * dt;
+      }
+    } else if (e.special) {
       if (!e.diving) {
         e.y += (H * 0.17 - e.y) * Math.min(1, dt * 3.2);
         const followX = (player.x - e.x) * Math.min(1, dt * 1.35);
@@ -681,8 +714,8 @@ function update(dt) {
     }
     e.x = Math.max(-e.size, Math.min(W + e.size, e.x));
 
-    e.shoot -= dt;
-    if (e.shoot <= 0 && e.y > 20 && e.y < H * 0.85) {
+    if (e.type !== "green") e.shoot -= dt;
+    if (e.type !== "green" && e.shoot <= 0 && e.y > 20 && e.y < H * 0.85) {
       enemyShoot(e);
       e.shoot = e.type === "blue" ? 1.05 : e.type === "heavy" ? 1.2 : 2.1 + Math.random() * 1.4;
     }
@@ -701,7 +734,13 @@ function update(dt) {
     if (distance < e.size + player.radius - 5) {
       enemies.splice(i, 1);
       markEnemyResolved();
-      damagePlayer();
+      if (e.type === "green") {
+        // O rasante do Caçador Verde é fatal ao tocar na nave.
+        addShipExplosion(player.x, player.y, "#55ff8a", player.radius);
+        finishGame(false);
+      } else {
+        damagePlayer();
+      }
     }
   }
 
@@ -724,15 +763,22 @@ function update(dt) {
       const dy = b.y - e.y;
 
       if (Math.sqrt(dx * dx + dy * dy) < e.size + b.radius) {
-        e.hp -= b.damage;
         bullets.splice(i, 1);
         hit = true;
 
+        if (e.type === "green" && e.shieldHp > 0 && dy > e.size * 0.2 && Math.abs(dx) < e.size * 1.12) {
+          e.shieldHp--;
+          addExplosion(b.x, b.y, e.shieldHp > 0 ? "#64ff9a" : "#d9ffe6", 8);
+          if (e.shieldHp === 0) addExplosion(e.x, e.y + e.size * 0.72, "#ffffff", 18);
+          continue;
+        }
+
+        e.hp -= b.damage;
         addExplosion(b.x, b.y, "#54edff", 4);
 
         if (e.hp <= 0) {
           addShipExplosion(e.x, e.y, e.color, e.size);
-          score += e.type === "blue" ? 100 : e.type === "heavy" ? 40 : e.type === "fast" ? 20 : 10;
+          score += e.type === "blue" ? 100 : e.type === "green" ? 35 : e.type === "heavy" ? 40 : e.type === "fast" ? 20 : 10;
           enemies.splice(j, 1);
           markEnemyResolved();
         }
@@ -1178,6 +1224,35 @@ function drawEnemy(e) {
   ctx.strokeStyle = "#fff4d8";
   ctx.lineWidth = 0.8;
   ctx.stroke();
+
+  // Escudo frontal verde: três segmentos visíveis, que se apagam a cada impacto.
+  if (e.type === "green" && e.shieldHp > 0) {
+    ctx.save();
+    ctx.shadowColor = "#6dff9d";
+    ctx.shadowBlur = 13;
+    ctx.strokeStyle = "#baffd0";
+    ctx.lineWidth = 2.4;
+    ctx.globalAlpha = 0.88;
+    ctx.beginPath();
+    ctx.moveTo(-z * 0.82, z * 0.42);
+    ctx.quadraticCurveTo(0, z * 1.38, z * 0.82, z * 0.42);
+    ctx.stroke();
+    ctx.strokeStyle = "#38ff79";
+    ctx.lineWidth = 1.2;
+    ctx.beginPath();
+    ctx.moveTo(-z * 0.68, z * 0.48);
+    ctx.lineTo(-z * 0.48, z * 0.88);
+    ctx.lineTo(0, z * 1.12);
+    ctx.lineTo(z * 0.48, z * 0.88);
+    ctx.lineTo(z * 0.68, z * 0.48);
+    ctx.stroke();
+    ctx.shadowBlur = 0;
+    for (let shieldPart = 0; shieldPart < 3; shieldPart++) {
+      ctx.fillStyle = shieldPart < e.shieldHp ? "#caffdc" : "#244b35";
+      ctx.fillRect(-z * 0.48 + shieldPart * z * 0.34, z * 0.82, z * 0.25, 2.4);
+    }
+    ctx.restore();
+  }
 
   // Barra de energia dos inimigos resistentes.
   if (e.maxHp > 1) {
