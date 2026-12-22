@@ -529,7 +529,7 @@ pauseButton.addEventListener("click", () => {
 
 
 function spawnBoss() {
-  bossTriggered=true; enemies=[]; enemyBullets=[]; bullets=[];
+  bossTriggered=true; resolvedEnemies+=enemies.length; enemies=[]; enemyBullets=[]; bullets=[]; updateHUD();
   const bw=Math.min(W*.76,430), bh=bw*.56;
   boss={x:W/2,y:-bh,targetY:H*.17,w:bw,h:bh,phase:0,
     fireTimers:[.8+Math.random(),1.1+Math.random()],
@@ -1631,7 +1631,7 @@ function drawBullets() {
   for (const b of enemyBullets) {
 
     if(b.missile){
-      ctx.save();ctx.translate(b.x,b.y);ctx.rotate(b.angle+Math.PI/2);
+      ctx.save();ctx.translate(b.x,b.y);ctx.rotate(b.angle-Math.PI/2);
       const pulse=.75+.25*Math.sin(elapsed*24+b.x*.03);
       ctx.globalCompositeOperation="lighter";ctx.fillStyle="#ff8b43";ctx.globalAlpha=.8;
       ctx.beginPath();ctx.moveTo(-3,5);ctx.lineTo(0,13+4*pulse);ctx.lineTo(3,5);ctx.closePath();ctx.fill();
