@@ -1336,53 +1336,7 @@ function drawPlayer() {
   ctx.fillRect(-2,2,4,10);
 
 
-  // Camada neon animada do casco: contornos separados preservam os detalhes metálicos.
-  const neonPulse = 0.62 + 0.38 * (0.5 + 0.5 * Math.sin(menuElapsed * 3.4));
-  const neonHue = 188 + Math.sin(menuElapsed * 1.25) * 18;
-  ctx.save();
-  ctx.globalCompositeOperation = "lighter";
-  ctx.globalAlpha = 0.55 + neonPulse * 0.32;
-  ctx.strokeStyle = `hsl(${neonHue},100%,72%)`;
-  ctx.shadowColor = "#28dcff";
-  ctx.shadowBlur = 8 + neonPulse * 7;
-  ctx.lineWidth = 1.05;
-  ctx.beginPath();
-  ctx.moveTo(0,-26);
-  ctx.lineTo(27,10-wingBank);
-  ctx.lineTo(22,17-wingBank*.8);
-  ctx.lineTo(7,12);
-  ctx.lineTo(0,20);
-  ctx.lineTo(-7,12);
-  ctx.lineTo(-22,17+wingBank*.8);
-  ctx.lineTo(-27,10+wingBank);
-  ctx.closePath();
-  ctx.stroke();
-  ctx.strokeStyle = "#b9ffff";
-  ctx.shadowColor = "#9dfaff";
-  ctx.shadowBlur = 11 + neonPulse * 8;
-  ctx.lineWidth = 1.35;
-  ctx.beginPath();
-  ctx.moveTo(0,-35); ctx.lineTo(10,-9); ctx.lineTo(9,15);
-  ctx.lineTo(0,20); ctx.lineTo(-9,15); ctx.lineTo(-10,-9);
-  ctx.closePath(); ctx.stroke();
-  // Filetes de energia percorrem as duas asas e o dorso da nave.
-  const sweep = (menuElapsed * 0.72) % 1;
-  ctx.globalAlpha = 0.48 + neonPulse * 0.45;
-  ctx.strokeStyle = sweep < .5 ? "#ff68f4" : "#62faff";
-  ctx.shadowColor = ctx.strokeStyle;
-  ctx.shadowBlur = 12;
-  ctx.lineWidth = 1.8;
-  ctx.beginPath();
-  ctx.moveTo(-22,13+wingBank*.55); ctx.lineTo(-9,8); ctx.lineTo(-3,2);
-  ctx.moveTo(22,13-wingBank*.55); ctx.lineTo(9,8); ctx.lineTo(3,2);
-  ctx.moveTo(0,-28); ctx.lineTo(0,-8);
-  ctx.stroke();
-  // Cabine com reflexo pulsante, sem cobrir o vidro.
-  ctx.globalAlpha = 0.35 + neonPulse * 0.38;
-  ctx.strokeStyle = "#d7ffff"; ctx.shadowColor = "#53eaff";
-  ctx.shadowBlur = 10; ctx.lineWidth = 1.2;
-  ctx.beginPath(); ctx.ellipse(0,-15,6.2,10.8,0,0,Math.PI*2); ctx.stroke();
-  ctx.restore();
+  // Nave preservada com o acabamento original, sem camada neon adicional.
 
   ctx.restore();
 }
@@ -1730,8 +1684,17 @@ function drawHangar() {
     const x=left+(right-left)*i/8, w=(right-left)/8-3;
     ctx.fillStyle=i%2?"rgba(35,72,103,.15)":"rgba(3,16,34,.22)";
     ctx.fillRect(x+2,topY+35,w,floorY-topY-45);
-    ctx.strokeStyle="rgba(83,157,205,.22)"; ctx.lineWidth=1;
-    ctx.strokeRect(x+2,topY+35,w,floorY-topY-45);
+    // Molduras dos grandes painéis metálicos com feixes neon pulsantes.
+    const panelPulse=.52+.30*(.5+.5*Math.sin(menuElapsed*2.2+i*.55));
+    ctx.save();
+    ctx.globalAlpha=panelPulse;
+    ctx.strokeStyle=i%2?"#39dfff":"#a66bff";
+    ctx.shadowColor=ctx.strokeStyle;ctx.shadowBlur=6;
+    ctx.lineWidth=1.7;ctx.strokeRect(x+2,topY+35,w,floorY-topY-45);
+    ctx.globalAlpha=.55+.35*(.5+.5*Math.sin(menuElapsed*1.8+i));
+    ctx.shadowBlur=3;ctx.lineWidth=1;
+    ctx.strokeRect(x+6,topY+39,w-8,floorY-topY-53);
+    ctx.restore();
     for(let k=0;k<3;k++){ctx.fillStyle="rgba(100,205,242,.32)";ctx.fillRect(x+9,topY+55+k*42,3,12);}
   }
 
@@ -1820,7 +1783,7 @@ function drawHangar() {
   // Anel de acoplagem giratório: três arcos neon em velocidades distintas.
   ctx.save();
   ctx.globalCompositeOperation = "lighter";
-  const ringAngle = menuElapsed * 0.92;
+  const ringAngle = menuElapsed * 1.55;
   const ringRx = W * .235, ringRy = Math.max(11,H*.029);
   for(let layer=0;layer<3;layer++){
     const a=ringAngle*(layer%2?-1:1)*(1+layer*.18);
@@ -1828,7 +1791,7 @@ function drawHangar() {
     ctx.globalAlpha=.72-layer*.13;
     ctx.strokeStyle=layer===1?"#e9ffff":layer===2?"#c35dff":"#39eaff";
     ctx.shadowColor=layer===2?"#a34cff":"#24dfff";
-    ctx.shadowBlur=7+layer*2;
+    ctx.shadowBlur=5+layer*1.5;
     ctx.lineWidth=layer===1?1.5:2.2;
     ctx.beginPath();
     ctx.ellipse(cx,py,ringRx-layer*W*.012,ringRy-layer*H*.0018,a,
@@ -1838,18 +1801,18 @@ function drawHangar() {
   }
   // Pontos luminosos percorrem a circunferência continuamente.
   for(let i=0;i<8;i++){
-    const a=ringAngle*1.35+i*Math.PI/4;
+    const a=ringAngle*1.12+i*Math.PI/4;
     const x=cx+Math.cos(a)*W*.235;
     const y=py+Math.sin(a)*Math.max(11,H*.029);
     const dot=2.1+1.1*(.5+.5*Math.sin(menuElapsed*5+i));
     ctx.globalAlpha=.65+.3*Math.sin(menuElapsed*4+i);
     ctx.fillStyle=i%2?"#f4a5ff":"#caffff";
-    ctx.shadowColor=ctx.fillStyle; ctx.shadowBlur=8;
+    ctx.shadowColor=ctx.fillStyle; ctx.shadowBlur=5;
     ctx.beginPath();ctx.arc(x,y,dot,0,Math.PI*2);ctx.fill();
   }
   // Linhas neon pulsantes nas vigas, colunas e estações laterais.
-  ctx.globalAlpha=.38+.28*(.5+.5*Math.sin(menuElapsed*2.6));
-  ctx.strokeStyle="#35dfff";ctx.shadowColor="#24bfff";ctx.shadowBlur=9;ctx.lineWidth=1.4;
+  ctx.globalAlpha=.48+.34*(.5+.5*Math.sin(menuElapsed*2.6));
+  ctx.strokeStyle="#35dfff";ctx.shadowColor="#24bfff";ctx.shadowBlur=6;ctx.lineWidth=1.8;
   ctx.beginPath();
   ctx.moveTo(W*.12,topY+25);ctx.lineTo(W*.88,topY+25);
   ctx.moveTo(W*.075,topY+55);ctx.lineTo(W*.075,floorY-36);
@@ -1910,7 +1873,7 @@ function draw() {
 function loop(timestamp) {
   if (!lastTime) lastTime = timestamp;
 
-  const dt = Math.min((timestamp-lastTime)/1000,0.05);
+  const dt = Math.min((timestamp-lastTime)/1000,0.033);
   lastTime = timestamp;
 
   if (running && !paused) update(dt);
