@@ -1650,91 +1650,110 @@ function drawEffects() {
 
 
 function drawHangar() {
-  // Estrutura do hangar em linhas vetoriais leves, sem imagens ou filtros pesados.
-  const pulse = 0.72 + Math.sin(menuElapsed * 1.1) * 0.12;
+  // Hangar militar espacial em camadas vetoriais leves para manter bom desempenho.
+  const pulse = 0.76 + Math.sin(menuElapsed * 1.15) * 0.12;
+  const cx = W * 0.5, topY = H * 0.135, floorY = H * 0.785;
+  const left = W * 0.035, right = W * 0.965;
   ctx.save();
-  const topY = H * 0.17;
-  const floorY = H * 0.78;
-  const cx = W * 0.5;
 
-  // Painel traseiro e moldura arquitetônica.
-  const wall = ctx.createLinearGradient(0, topY, 0, floorY);
-  wall.addColorStop(0, "rgba(12,35,67,0.12)");
-  wall.addColorStop(0.55, "rgba(9,29,56,0.30)");
-  wall.addColorStop(1, "rgba(2,10,27,0.06)");
-  ctx.fillStyle = wall;
-  ctx.fillRect(W * 0.08, topY, W * 0.84, floorY - topY);
-
-  ctx.strokeStyle = "rgba(53,166,231,0.38)";
-  ctx.lineWidth = 2;
-  ctx.beginPath();
-  ctx.moveTo(W * 0.08, floorY);
-  ctx.lineTo(W * 0.08, topY + 22);
-  ctx.lineTo(W * 0.19, topY);
-  ctx.lineTo(W * 0.81, topY);
-  ctx.lineTo(W * 0.92, topY + 22);
-  ctx.lineTo(W * 0.92, floorY);
-  ctx.stroke();
-
-  // Trilhos verticais e luzes laterais.
-  for (const side of [-1, 1]) {
-    const x = cx + side * W * 0.37;
-    const glow = ctx.createLinearGradient(x - 5, 0, x + 5, 0);
-    glow.addColorStop(0, "rgba(25,132,255,0)");
-    glow.addColorStop(0.5, "rgba(60,206,255," + (0.22 * pulse) + ")");
-    glow.addColorStop(1, "rgba(25,132,255,0)");
-    ctx.fillStyle = glow;
-    ctx.fillRect(x - 7, topY + 30, 14, floorY - topY - 40);
-    ctx.strokeStyle = "rgba(79,187,255,0.35)";
-    ctx.lineWidth = 1;
-    ctx.beginPath();
-    ctx.moveTo(x - 18, topY + 34);
-    ctx.lineTo(x - 18, floorY - 20);
-    ctx.moveTo(x + 18, topY + 34);
-    ctx.lineTo(x + 18, floorY - 20);
-    ctx.stroke();
-    for (let k = 0; k < 4; k++) {
-      ctx.fillStyle = "rgba(100,220,255," + (0.35 + pulse * 0.25) + ")";
-      ctx.fillRect(x - 2, topY + 55 + k * 54, 4, 13);
-    }
+  // Paredes metálicas segmentadas.
+  const wall = ctx.createLinearGradient(0,topY,0,floorY);
+  wall.addColorStop(0,"rgba(13,39,68,0.78)");
+  wall.addColorStop(.52,"rgba(7,23,43,0.58)");
+  wall.addColorStop(1,"rgba(2,9,23,0.20)");
+  ctx.fillStyle=wall; ctx.fillRect(left,topY,right-left,floorY-topY);
+  for(let i=0;i<8;i++){
+    const x=left+(right-left)*i/8, w=(right-left)/8-3;
+    ctx.fillStyle=i%2?"rgba(35,72,103,.15)":"rgba(3,16,34,.22)";
+    ctx.fillRect(x+2,topY+35,w,floorY-topY-45);
+    ctx.strokeStyle="rgba(83,157,205,.22)"; ctx.lineWidth=1;
+    ctx.strokeRect(x+2,topY+35,w,floorY-topY-45);
+    for(let k=0;k<3;k++){ctx.fillStyle="rgba(100,205,242,.32)";ctx.fillRect(x+9,topY+55+k*42,3,12);}
   }
 
-  // Piso em perspectiva e plataforma de sustentação.
-  const floor = ctx.createLinearGradient(0, floorY, 0, H);
-  floor.addColorStop(0, "rgba(15,48,78,0.05)");
-  floor.addColorStop(1, "rgba(2,8,21,0.78)");
-  ctx.fillStyle = floor;
-  ctx.fillRect(0, floorY, W, H - floorY);
-  ctx.strokeStyle = "rgba(53,158,222,0.22)";
-  ctx.lineWidth = 1;
-  ctx.beginPath();
-  ctx.moveTo(0, H * 0.96);
-  ctx.lineTo(cx, floorY + 8);
-  ctx.lineTo(W, H * 0.96);
-  for (let i = 1; i <= 5; i++) {
-    const y = floorY + (H - floorY) * i / 6;
-    ctx.moveTo(W * 0.08, y);
-    ctx.lineTo(W * 0.92, y);
+  // Pórtico blindado, colunas e vigas superiores.
+  ctx.strokeStyle="rgba(76,174,224,.58)";ctx.lineWidth=3;
+  ctx.beginPath();ctx.moveTo(left,floorY);ctx.lineTo(left,topY+27);ctx.lineTo(W*.16,topY);ctx.lineTo(W*.84,topY);ctx.lineTo(right,topY+27);ctx.lineTo(right,floorY);ctx.stroke();
+  ctx.strokeStyle="rgba(24,58,88,.95)";ctx.lineWidth=6;
+  ctx.beginPath();ctx.moveTo(W*.12,topY+25);ctx.lineTo(W*.88,topY+25);ctx.moveTo(W*.18,topY+42);ctx.lineTo(W*.82,topY+42);ctx.stroke();
+  for(let i=0;i<5;i++){
+    const x=W*(.12+i*.19);
+    ctx.fillStyle="rgba(31,70,99,.9)";ctx.fillRect(x-13,topY+22,26,10);
+    ctx.fillStyle="rgba(104,226,255,"+(.35+pulse*.3)+")";ctx.fillRect(x-8,topY+25,16,3);
+    ctx.strokeStyle="rgba(91,165,205,.34)";ctx.lineWidth=2;
+    ctx.beginPath();ctx.moveTo(x,topY+2);ctx.lineTo(x,topY+22);ctx.stroke();
   }
-  ctx.stroke();
 
-  const platformY = H * 0.72;
-  ctx.shadowColor = "#1abfff";
-  ctx.shadowBlur = 15 * pulse;
-  ctx.strokeStyle = "rgba(85,220,255,0.8)";
-  ctx.lineWidth = 2;
-  ctx.beginPath();
-  ctx.ellipse(cx, platformY, W * 0.22, Math.max(10, H * 0.027), 0, 0, Math.PI * 2);
+  // Colunas laterais com luzes de serviço e sinalização de perigo.
+  for(const side of [-1,1]){
+    const x=side<0?W*.075:W*.925;
+    ctx.fillStyle="rgba(9,30,52,.96)";ctx.fillRect(x-W*.025,topY+42,W*.05,floorY-topY-40);
+    ctx.strokeStyle="rgba(87,174,222,.48)";ctx.lineWidth=1.5;ctx.strokeRect(x-W*.025,topY+42,W*.05,floorY-topY-40);
+    const lx=x+side*W*.035;
+    ctx.fillStyle="rgba(28,158,222,.13)";ctx.fillRect(lx-5,topY+65,10,floorY-topY-120);
+    ctx.fillStyle="rgba(103,226,255,"+(.4*pulse)+")";ctx.fillRect(lx-1.5,topY+72,3,floorY-topY-140);
+    for(let k=0;k<5;k++){ctx.fillStyle="rgba(112,220,255,.55)";ctx.fillRect(lx-4,topY+90+k*48,8,5);}
+    for(let k=0;k<6;k++){ctx.fillStyle=k%2?"rgba(255,183,62,.8)":"rgba(18,30,43,.95)";ctx.fillRect(x-W*.021+k*W*.007,floorY-30,W*.007,8);}
+  }
+
+  // Estações laterais de manutenção, monitores e braços mecânicos.
+  for(const side of [-1,1]){
+    const x=side<0?W*.14:W*.86, bw=W*.105, y=H*.36, bh=H*.235;
+    ctx.fillStyle="rgba(3,14,29,.9)";ctx.fillRect(x-bw/2,y,bw,bh);
+    ctx.strokeStyle="rgba(77,166,215,.55)";ctx.lineWidth=1.5;ctx.strokeRect(x-bw/2,y,bw,bh);
+    ctx.fillStyle="rgba(36,76,105,.8)";ctx.fillRect(x-bw/2+5,y+7,bw-10,H*.034);
+    ctx.fillStyle="rgba(94,228,255,.75)";ctx.fillRect(x-bw/2+9,y+11,bw*.42,2);
+    ctx.fillStyle="rgba(2,23,43,.98)";ctx.fillRect(x-bw/2+7,y+H*.055,bw-14,H*.078);
+    for(let k=0;k<5;k++){ctx.fillStyle=k===1?"rgba(89,235,255,.85)":"rgba(65,145,190,.62)";ctx.fillRect(x-bw/2+11,y+H*(.066+k*.013),bw*(.35+(k%2)*.24),2);}
+    ctx.strokeStyle="rgba(83,186,224,.6)";ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(x,y+H*.15);ctx.lineTo(x,y+H*.19);ctx.lineTo(x+side*W*.03,y+H*.21);ctx.stroke();
+    ctx.fillStyle="rgba(75,205,240,.55)";ctx.fillRect(x-bw*.3,y+H*.218,bw*.6,3);
+    // Braço articulado de manutenção apontando para a área central.
+    ctx.strokeStyle="rgba(106,155,190,.72)";ctx.lineWidth=4;ctx.beginPath();ctx.moveTo(x,y+bh);ctx.lineTo(x+side*W*.035,y+bh+H*.025);ctx.lineTo(x+side*W*.045,y+bh+H*.055);ctx.stroke();
+    ctx.fillStyle="rgba(75,210,255,.7)";ctx.beginPath();ctx.arc(x+side*W*.045,y+bh+H*.055,3,0,Math.PI*2);ctx.fill();
+  }
+
+  // Piso de placas metálicas e linhas de perspectiva.
+  const floor=ctx.createLinearGradient(0,floorY,0,H);
+  floor.addColorStop(0,"rgba(17,53,80,.34)");floor.addColorStop(.4,"rgba(6,22,39,.86)");floor.addColorStop(1,"rgba(1,5,16,.99)");
+  ctx.fillStyle=floor;ctx.fillRect(0,floorY,W,H-floorY);
+  ctx.strokeStyle="rgba(67,151,197,.24)";ctx.lineWidth=1;ctx.beginPath();
+  for(let i=0;i<=10;i++){const x=W*i/10;ctx.moveTo(cx,floorY);ctx.lineTo(x,H);}
+  for(let i=1;i<=6;i++){const y=floorY+(H-floorY)*i/7;ctx.moveTo(W*.04,y);ctx.lineTo(W*.96,y);}
   ctx.stroke();
-  ctx.shadowBlur = 0;
-  ctx.strokeStyle = "rgba(58,132,198,0.42)";
-  ctx.lineWidth = 5;
-  ctx.beginPath();
-  ctx.ellipse(cx, platformY + 5, W * 0.27, Math.max(12, H * 0.035), 0, 0, Math.PI * 2);
-  ctx.stroke();
+  ctx.strokeStyle="rgba(61,161,211,.48)";ctx.lineWidth=2;ctx.beginPath();
+  ctx.moveTo(W*.18,H);ctx.lineTo(W*.39,floorY+8);ctx.moveTo(W*.82,H);ctx.lineTo(W*.61,floorY+8);ctx.stroke();
+
+  // Faixas de segurança no chão.
+  for(const side of [-1,1]){
+    ctx.save();ctx.translate(cx+side*W*.34,H*.91);ctx.rotate(side*.18);
+    for(let k=0;k<8;k++){ctx.fillStyle=k%2?"rgba(255,183,61,.65)":"rgba(12,25,39,.9)";ctx.fillRect(k*7-27,-4,5,8);}
+    ctx.restore();
+  }
+
+  // Plataforma de acoplagem com anéis luminosos e travas.
+  const py=H*.735;
+  ctx.fillStyle="rgba(2,12,26,.62)";ctx.beginPath();ctx.ellipse(cx,py+6,W*.285,Math.max(16,H*.043),0,0,Math.PI*2);ctx.fill();
+  ctx.strokeStyle="rgba(29,83,121,.9)";ctx.lineWidth=8;ctx.beginPath();ctx.ellipse(cx,py+5,W*.275,Math.max(14,H*.038),0,0,Math.PI*2);ctx.stroke();
+  ctx.strokeStyle="rgba(88,224,255,"+(.58*pulse)+")";ctx.lineWidth=2.5;ctx.beginPath();ctx.ellipse(cx,py,W*.235,Math.max(11,H*.029),0,0,Math.PI*2);ctx.stroke();
+  ctx.strokeStyle="rgba(194,246,255,.68)";ctx.lineWidth=1;ctx.beginPath();ctx.ellipse(cx,py,W*.19,Math.max(8,H*.021),0,0,Math.PI*2);ctx.stroke();
+  for(let i=0;i<8;i++){
+    const a=i*Math.PI/4,x=cx+Math.cos(a)*W*.245,y=py+Math.sin(a)*Math.max(12,H*.031);
+    ctx.save();ctx.translate(x,y);ctx.rotate(a);ctx.fillStyle="rgba(18,50,75,.98)";ctx.fillRect(-8,-4,16,8);
+    ctx.fillStyle="rgba(92,224,255,"+(.55*pulse)+")";ctx.fillRect(-4,-1,8,2);ctx.restore();
+  }
+
+  // Refletores no piso e cabos de energia.
+  for(const side of [-1,1]){
+    const x=cx+side*W*.30,beam=ctx.createLinearGradient(x,H*.48,x,H*.80);
+    beam.addColorStop(0,"rgba(48,164,255,0)");beam.addColorStop(1,"rgba(65,208,255,.14)");
+    ctx.fillStyle=beam;ctx.beginPath();ctx.moveTo(x-side*W*.025,H*.48);ctx.lineTo(x+side*W*.025,H*.48);ctx.lineTo(x+side*W*.09,H*.80);ctx.lineTo(x-side*W*.09,H*.80);ctx.closePath();ctx.fill();
+    ctx.fillStyle="rgba(115,231,255,"+(.55*pulse)+")";ctx.fillRect(x-5,H*.79,10,3);
+  }
+  ctx.strokeStyle="rgba(70,148,190,.42)";ctx.lineWidth=2;ctx.beginPath();
+  ctx.moveTo(W*.08,H*.69);ctx.quadraticCurveTo(W*.18,H*.66,W*.25,H*.73);
+  ctx.moveTo(W*.92,H*.69);ctx.quadraticCurveTo(W*.82,H*.66,W*.75,H*.73);ctx.stroke();
   ctx.restore();
 }
-
 function draw() {
   ctx.setTransform(DPR,0,0,DPR,0,0);
   ctx.clearRect(0,0,W,H);
