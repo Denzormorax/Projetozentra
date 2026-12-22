@@ -1860,7 +1860,7 @@ function drawHangar() {
   ctx.fillStyle="#bafaff";ctx.shadowBlur=13;
   for(const side of [-1,1]){
     const x=side<0?W*.14:W*.86;
-    ctx.fillRect(x-W*.047,ySafe(H*.36+scan*H*.235),W*.094,2);
+    ctx.fillRect(x-W*.047,(H*.36+scan*H*.235),W*.094,2);
   }
   ctx.restore();
 
