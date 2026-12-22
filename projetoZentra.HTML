@@ -529,7 +529,9 @@ pauseButton.addEventListener("click", () => {
 
 
 function spawnBoss() {
-  bossTriggered=true; resolvedEnemies+=enemies.length; enemies=[]; enemyBullets=[]; bullets=[]; updateHUD();
+  // Mantém os inimigos que já estão na tela: eles continuam sua trajetória e saem normalmente.
+  // O bloqueio de novas aparições já é garantido por !boss no controle de spawn.
+  bossTriggered=true; enemyBullets=[]; bullets=[];
   const bw=Math.min(W*.76,430), bh=bw*.56;
   boss={x:W/2,y:-bh,targetY:H*.17,w:bw,h:bh,phase:0,
     fireTimers:[.8+Math.random(),1.1+Math.random()],
@@ -544,7 +546,17 @@ function activeBossCannons(){return boss?boss.cannons.filter(c=>c.group===boss.p
 function bossCannonWorld(c){return{x:boss.x-c.x*boss.w,y:boss.y-c.y*boss.h};}
 function bossShoot(c){
   const p=bossCannonWorld(c),dx=player.x-p.x,dy=player.y-p.y,len=Math.hypot(dx,dy)||1,speed=92;
-  enemyBullets.push({x:p.x,y:p.y,vx:dx/len*speed,vy:dy/len*speed,radius:7,color:"#8bbcff",missile:true,angle:Math.atan2(dy,dx)});
+  const angle=Math.atan2(dy,dx);
+  // Pequeno clarão e línguas de plasma na boca do canhão no instante do disparo.
+  addExplosion(p.x,p.y,"#8feaff",2);
+  for(let k=0;k<3;k++){
+    const back=angle+Math.PI+(Math.random()-.5)*.7;
+    const v=35+Math.random()*45,life=.10+Math.random()*.07;
+    particles.push({x:p.x,y:p.y,vx:Math.cos(back)*v,vy:Math.sin(back)*v,
+      life,maxLife:life,size:1.8+Math.random()*1.3,
+      color:k===0?"#ffffff":k===1?"#5cecff":"#a64dff",kind:"spark"});
+  }
+  enemyBullets.push({x:p.x,y:p.y,vx:dx/len*speed,vy:dy/len*speed,radius:7,color:"#8bbcff",missile:true,angle});
 }
 function updateBoss(dt){
   if(!boss)return;
@@ -1636,7 +1648,7 @@ function drawBullets() {
       ctx.rotate(b.angle+Math.PI/2);
       const pulse=.82+.18*Math.sin(elapsed*24+b.x*.03);
       // Mini turbina animada com o mesmo fogo azul, rosa e roxo da nave do jogador.
-      drawEngineFlame(0,6.2,.23,elapsed*.7);
+      drawEngineFlame(0,6.2,.38,elapsed*.7);
       // Casco compacto em prata, cinza metálico e grafite.
       const shell=ctx.createLinearGradient(-4,0,4,0);
       shell.addColorStop(0,"#111923");shell.addColorStop(.22,"#687889");
