@@ -1631,19 +1631,34 @@ function drawBullets() {
   for (const b of enemyBullets) {
 
     if(b.missile){
-      ctx.save();ctx.translate(b.x,b.y);ctx.rotate(b.angle-Math.PI/2);
-      const pulse=.78+.22*Math.sin(elapsed*24+b.x*.03);
-      // Exaustão pequena azul, rosa e roxa, no mesmo estilo das turbinas do jogador.
-      ctx.globalCompositeOperation="lighter";
-      const jet=ctx.createLinearGradient(0,5,0,12*pulse);
-      jet.addColorStop(0,"#ffffff");jet.addColorStop(.28,"#55efff");jet.addColorStop(.62,"#397dff");jet.addColorStop(1,"rgba(190,55,255,0)");
-      ctx.fillStyle=jet;ctx.globalAlpha=.9;
-      ctx.beginPath();ctx.moveTo(-2.1,4);ctx.quadraticCurveTo(-1.7,8,0,10*pulse);ctx.quadraticCurveTo(1.7,8,2.1,4);ctx.closePath();ctx.fill();
-      ctx.globalAlpha=1;ctx.fillStyle="#eafaff";ctx.strokeStyle="#7cbce9";ctx.lineWidth=.8;
-      ctx.beginPath();ctx.moveTo(0,-12);ctx.lineTo(4.5,-3);ctx.lineTo(3.2,7);ctx.lineTo(-3.2,7);ctx.lineTo(-4.5,-3);ctx.closePath();ctx.fill();ctx.stroke();
-      ctx.fillStyle="#3d78b9";ctx.fillRect(-2.1,-4,4.2,9);
-      ctx.fillStyle="#bcefff";ctx.fillRect(-.65,-8,1.3,8);
-      ctx.fillStyle="#213d5c";ctx.fillRect(-4.5,1,1.5,4);ctx.fillRect(3,1,1.5,4);
+      ctx.save();ctx.translate(b.x,b.y);
+      // Nariz local aponta para cima; +90 graus alinha a ponta ao vetor do míssil.
+      ctx.rotate(b.angle+Math.PI/2);
+      const pulse=.82+.18*Math.sin(elapsed*24+b.x*.03);
+      // Mini turbina animada com o mesmo fogo azul, rosa e roxo da nave do jogador.
+      drawEngineFlame(0,6.2,.23,elapsed*.7);
+      // Casco compacto em prata, cinza metálico e grafite.
+      const shell=ctx.createLinearGradient(-4,0,4,0);
+      shell.addColorStop(0,"#111923");shell.addColorStop(.22,"#687889");
+      shell.addColorStop(.43,"#e3edf4");shell.addColorStop(.58,"#8999a8");
+      shell.addColorStop(.82,"#303d4c");shell.addColorStop(1,"#0b111b");
+      ctx.fillStyle=shell;ctx.strokeStyle="#dceaf2";ctx.lineWidth=.75;
+      ctx.beginPath();ctx.moveTo(0,-10.5);ctx.lineTo(3.15,-4.2);ctx.lineTo(2.7,5.8);
+      ctx.lineTo(1.55,7.1);ctx.lineTo(-1.55,7.1);ctx.lineTo(-2.7,5.8);
+      ctx.lineTo(-3.15,-4.2);ctx.closePath();ctx.fill();ctx.stroke();
+      // Painel dorsal escuro, nervura central e reflexo metálico.
+      ctx.fillStyle="#172330";ctx.beginPath();ctx.moveTo(0,-8.2);ctx.lineTo(1.45,-3.4);
+      ctx.lineTo(.95,4.7);ctx.lineTo(0,6.1);ctx.lineTo(-.95,4.7);ctx.lineTo(-1.45,-3.4);
+      ctx.closePath();ctx.fill();
+      ctx.strokeStyle="rgba(245,251,255,.9)";ctx.lineWidth=.65;
+      ctx.beginPath();ctx.moveTo(-1.15,-5.1);ctx.lineTo(-.65,3.7);ctx.stroke();
+      ctx.fillStyle="#a9c0d0";ctx.fillRect(-.55,-5.8,1.1,7.8);
+      // Aletas traseiras grafite e bocal luminoso.
+      ctx.fillStyle="#0b1521";ctx.strokeStyle="#8799a8";ctx.lineWidth=.55;
+      ctx.beginPath();ctx.moveTo(-2.1,2);ctx.lineTo(-4.2,5.6);ctx.lineTo(-1.2,5.1);ctx.closePath();ctx.fill();ctx.stroke();
+      ctx.beginPath();ctx.moveTo(2.1,2);ctx.lineTo(4.2,5.6);ctx.lineTo(1.2,5.1);ctx.closePath();ctx.fill();ctx.stroke();
+      ctx.fillStyle="#111c29";ctx.fillRect(-1.55,5.5,3.1,1.7);
+      ctx.globalAlpha=pulse;ctx.fillStyle="#a8f7ff";ctx.fillRect(-.65,5.8,1.3,1);
       ctx.restore();continue;
     }
     ctx.save();
@@ -1968,18 +1983,15 @@ function drawBoss(){
  // dos canhões passam a apontar para baixo, na direção do jogador.
  ctx.rotate(Math.PI);
  const pulse=.5+.5*Math.sin(elapsed*3.4);
- // Motores traseiros compactos, com chama azul/rosa/roxa igual à nave do jogador.
+ // Dois motores traseiros com a mesma chama vetorial animada da nave do jogador.
  for(const side of [-1,1]){
   const ex=side*w*.25,ey=h*.38;
-  ctx.fillStyle="#263f5d";ctx.strokeStyle="#9bc9e8";ctx.lineWidth=1.4;
+  ctx.fillStyle="#172b43";ctx.strokeStyle="#d5eaf7";ctx.lineWidth=1.5;
   ctx.beginPath();ctx.moveTo(ex-w*.075,ey-h*.035);ctx.lineTo(ex+w*.075,ey-h*.035);
   ctx.lineTo(ex+w*.055,ey+h*.13);ctx.lineTo(ex-w*.055,ey+h*.13);ctx.closePath();ctx.fill();ctx.stroke();
-  const flame=ctx.createLinearGradient(0,ey,0,ey+h*.19);
-  flame.addColorStop(0,"#ffffff");flame.addColorStop(.2,"#55f4ff");
-  flame.addColorStop(.48,"#347dff");flame.addColorStop(.76,"#a52dff");flame.addColorStop(1,"rgba(255,85,207,0)");
-  ctx.globalAlpha=.72+.22*pulse;ctx.fillStyle=flame;
-  ctx.beginPath();ctx.moveTo(ex-w*.035,ey+h*.025);ctx.quadraticCurveTo(ex-w*.055,ey+h*.12,ex,ey+h*(.17+.025*pulse));
-  ctx.quadraticCurveTo(ex+w*.055,ey+h*.12,ex+w*.035,ey+h*.025);ctx.closePath();ctx.fill();ctx.globalAlpha=1;
+  ctx.fillStyle="#0b1b2c";ctx.fillRect(ex-w*.043,ey+h*.015,w*.086,h*.095);
+  ctx.strokeStyle="#78dfff";ctx.lineWidth=1;ctx.strokeRect(ex-w*.043,ey+h*.015,w*.086,h*.095);
+  drawEngineFlame(ex,ey+h*.105,1.08,side*2.1);
  }
  // Asas blindadas e painéis externos.
  ctx.fillStyle="#405c78";ctx.strokeStyle="#d9efff";ctx.lineWidth=2;
