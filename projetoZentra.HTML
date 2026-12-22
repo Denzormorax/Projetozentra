@@ -1101,59 +1101,105 @@ function drawBackground() {
   }
 }
 
+function drawEngineFlame(x, y, scale, phase = 0) {
+  // Chama vetorial em camadas: núcleo azul-branco, plasma violeta e pontas rosadas.
+  const t = elapsed * 18 + phase;
+  const pulse = 0.5 + 0.5 * Math.sin(t);
+  const sway = Math.sin(t * 0.63) * 1.8 * scale;
+  const length = (27 + pulse * 8 + Math.sin(t * 1.7) * 2.2) * scale;
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.scale(scale, scale);
+  ctx.globalCompositeOperation = "lighter";
+
+  // Halo discreto, sem blur pesado por quadro.
+  ctx.globalAlpha = 0.42 + pulse * 0.18;
+  ctx.fillStyle = "#a64dff";
+  ctx.shadowColor = "#6e55ff";
+  ctx.shadowBlur = 7;
+  ctx.beginPath();
+  ctx.moveTo(-5.5, 0);
+  ctx.quadraticCurveTo(-9, 12, sway - 2, length);
+  ctx.quadraticCurveTo(2, length * 0.72, 5.5, 0);
+  ctx.closePath();
+  ctx.fill();
+  ctx.shadowBlur = 0;
+
+  // Corpo principal da chama, com contorno orgânico e ponta variável.
+  const outer = ctx.createLinearGradient(0, 0, 0, length);
+  outer.addColorStop(0, "#f8ffff");
+  outer.addColorStop(0.16, "#55efff");
+  outer.addColorStop(0.43, "#347cff");
+  outer.addColorStop(0.72, "#a33dff");
+  outer.addColorStop(1, "rgba(255,75,205,0)");
+  ctx.globalAlpha = 0.96;
+  ctx.fillStyle = outer;
+  ctx.beginPath();
+  ctx.moveTo(-5.2, 0);
+  ctx.bezierCurveTo(-8.2, length * 0.24, -5.4 + sway, length * 0.66, sway, length);
+  ctx.bezierCurveTo(5.8 + sway, length * 0.69, 8.1, length * 0.25, 5.2, 0);
+  ctx.closePath();
+  ctx.fill();
+
+  // Língua interna azul-clara, mais quente e brilhante junto ao bocal.
+  const core = ctx.createLinearGradient(0, 0, 0, length * 0.82);
+  core.addColorStop(0, "#ffffff");
+  core.addColorStop(0.22, "#bafcff");
+  core.addColorStop(0.55, "#39dfff");
+  core.addColorStop(1, "rgba(65,105,255,0)");
+  ctx.globalAlpha = 0.94;
+  ctx.fillStyle = core;
+  ctx.beginPath();
+  ctx.moveTo(-2.4, 0);
+  ctx.bezierCurveTo(-3.8, length * 0.24, -1.8 + sway * 0.45, length * 0.56, sway * 0.55, length * 0.82);
+  ctx.bezierCurveTo(2.2 + sway * 0.45, length * 0.55, 3.7, length * 0.22, 2.4, 0);
+  ctx.closePath();
+  ctx.fill();
+
+  // Duas línguas laterais magenta/rosa dão sensação de combustão turbulenta.
+  for (let side = -1; side <= 1; side += 2) {
+    const flick = Math.sin(t * 1.35 + side * 1.7) * 3.2;
+    const sideLength = (length * (0.57 + 0.12 * Math.sin(t + side))) ;
+    const pink = ctx.createLinearGradient(0, 2, side * 5, sideLength);
+    pink.addColorStop(0, "rgba(255,255,255,0.85)");
+    pink.addColorStop(0.28, "#b85cff");
+    pink.addColorStop(0.72, "#ff62d5");
+    pink.addColorStop(1, "rgba(255,65,190,0)");
+    ctx.globalAlpha = 0.78;
+    ctx.fillStyle = pink;
+    ctx.beginPath();
+    ctx.moveTo(side * 2.1, 3);
+    ctx.quadraticCurveTo(side * (7 + flick * 0.25), sideLength * 0.42, side * (3.2 + flick), sideLength);
+    ctx.quadraticCurveTo(side * 2.2, sideLength * 0.55, side * 2.1, 3);
+    ctx.closePath();
+    ctx.fill();
+  }
+
+  // Filetes luminosos acompanham o fluxo para dar profundidade e velocidade.
+  ctx.globalAlpha = 0.72;
+  ctx.strokeStyle = "#e9ffff";
+  ctx.lineWidth = 0.9;
+  ctx.beginPath();
+  ctx.moveTo(-0.8, 5);
+  ctx.quadraticCurveTo(-1.7 + sway * 0.2, length * 0.35, sway * 0.35, length * 0.62);
+  ctx.stroke();
+  ctx.restore();
+}
+
 function drawPlayer() {
   if (player.invulnerable > 0 && Math.floor(elapsed * 12) % 2 === 0) return;
 
   ctx.save();
   ctx.translate(player.x, player.y);
   // O casco central e a cabine permanecem nivelados; somente as asas acompanham a curva.
-  // Luz da nave
-  ctx.shadowColor = "#00cfff";
-  ctx.shadowBlur = 24;
-
-  // Fogo dos motores
-  const flame = ctx.createLinearGradient(0, 12, 0, 48);
-  flame.addColorStop(0,"#ffffff");
-  flame.addColorStop(.25,"#49efff");
-  flame.addColorStop(.65,"#267bff");
-  flame.addColorStop(1,"#b22dff");
-
-  ctx.fillStyle = flame;
-
-  ctx.beginPath();
-  ctx.moveTo(-13, 12);
-  ctx.lineTo(-8, 38 + Math.random()*7);
-  ctx.lineTo(0, 22);
-  ctx.lineTo(8, 38 + Math.random()*7);
-  ctx.lineTo(13, 12);
-  ctx.closePath();
-  ctx.fill();
-
-  // Turbinas auxiliares montadas diretamente nas asas: acompanham a inclinação.
-  // Deslocamento vertical oposto das asas simula a rolagem sem tombar o nariz.
+  // As três turbinas usam o mesmo jato animado no hangar e durante a batalha.
   const wingBank = player.tilt * 18;
-  const miniPulse = Math.sin(elapsed * 24) * 2.2;
+  drawEngineFlame(0, 13, 1, 0);
   for (const side of [-1, 1]) {
     ctx.save();
-    const mountX = side * 22;
-    const mountY = 13 - side * wingBank * 0.8;
-    ctx.translate(mountX, mountY);
+    ctx.translate(side * 22, 13 - side * wingBank * 0.8);
     ctx.rotate(-side * player.tilt * 0.34);
-    // Detalhes presos à asa acompanham a inclinação da respectiva asa.
-    const miniFlame = ctx.createLinearGradient(0, 1, 0, 20 + miniPulse);
-    miniFlame.addColorStop(0, "#ffffff");
-    miniFlame.addColorStop(0.28, "#66f5ff");
-    miniFlame.addColorStop(0.7, "#328cff");
-    miniFlame.addColorStop(1, "#a52dff");
-    ctx.fillStyle = miniFlame;
-    ctx.beginPath();
-    ctx.moveTo(-3.5, 0);
-    ctx.lineTo(-2, 15 + miniPulse);
-    ctx.lineTo(0, 10);
-    ctx.lineTo(2, 15 - miniPulse);
-    ctx.lineTo(3.5, 0);
-    ctx.closePath();
-    ctx.fill();
+    drawEngineFlame(0, 0, 0.43, side * 1.8);
     ctx.restore();
   }
 
