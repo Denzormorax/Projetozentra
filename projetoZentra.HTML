@@ -184,12 +184,12 @@ html, body {
 #mainMenu .menu-toast.show { opacity:1; transform:translateY(0); }
 /* Neon vivo do hangar: animação por opacidade e traços, sem filtros pesados. */
 @keyframes zentraNeonPulse {
-  0%,100% { filter:brightness(1); text-shadow:0 0 8px #35eaff,0 0 22px #087dff,0 0 38px #164cff; }
-  50% { filter:brightness(1.22); text-shadow:0 0 12px #a8ffff,0 0 30px #13bfff,0 0 54px #6b36ff; }
+  0%,100% { text-shadow:0 0 9px #8ffaff,0 0 24px #00bfff,0 0 42px #285dff; }
+  50% { text-shadow:0 0 13px #ffffff,0 0 32px #19e5ff,0 0 56px #8b4dff; }
 }
 @keyframes zentraButtonNeon {
-  0%,100% { box-shadow:0 0 10px #2bdcff,0 0 25px #087effbb,inset 0 1px 8px #eaffff99; }
-  50% { box-shadow:0 0 16px #a8ffff,0 0 36px #087eff,0 0 52px #7c35ff,inset 0 1px 12px #ffffffcc; }
+  0%,100% { box-shadow:0 0 12px #32eaff,0 0 27px #087effcc,inset 0 1px 9px #eaffffbb; }
+  50% { box-shadow:0 0 18px #c4ffff,0 0 34px #00bfff,0 0 46px #754dff,inset 0 1px 12px #ffffffdd; }
 }
 #mainMenu .brand { animation:zentraNeonPulse 2.8s ease-in-out infinite; }
 #mainMenu .subtitle, #mainMenu .ship-caption { animation:zentraNeonPulse 3.6s ease-in-out infinite; }
@@ -313,7 +313,7 @@ const player = {
 function resize() {
   W = window.innerWidth;
   H = window.innerHeight;
-  DPR = Math.min(window.devicePixelRatio || 1, 2);
+  DPR = Math.min(window.devicePixelRatio || 1, 1.75);
 
   canvas.width = Math.round(W * DPR);
   canvas.height = Math.round(H * DPR);
@@ -1828,7 +1828,7 @@ function drawHangar() {
     ctx.globalAlpha=.72-layer*.13;
     ctx.strokeStyle=layer===1?"#e9ffff":layer===2?"#c35dff":"#39eaff";
     ctx.shadowColor=layer===2?"#a34cff":"#24dfff";
-    ctx.shadowBlur=10+layer*3;
+    ctx.shadowBlur=7+layer*2;
     ctx.lineWidth=layer===1?1.5:2.2;
     ctx.beginPath();
     ctx.ellipse(cx,py,ringRx-layer*W*.012,ringRy-layer*H*.0018,a,
@@ -1844,7 +1844,7 @@ function drawHangar() {
     const dot=2.1+1.1*(.5+.5*Math.sin(menuElapsed*5+i));
     ctx.globalAlpha=.65+.3*Math.sin(menuElapsed*4+i);
     ctx.fillStyle=i%2?"#f4a5ff":"#caffff";
-    ctx.shadowColor=ctx.fillStyle; ctx.shadowBlur=12;
+    ctx.shadowColor=ctx.fillStyle; ctx.shadowBlur=8;
     ctx.beginPath();ctx.arc(x,y,dot,0,Math.PI*2);ctx.fill();
   }
   // Linhas neon pulsantes nas vigas, colunas e estações laterais.
@@ -1857,7 +1857,7 @@ function drawHangar() {
   ctx.stroke();
   const scan=(menuElapsed*.22)%1;
   ctx.globalAlpha=.52;
-  ctx.fillStyle="#bafaff";ctx.shadowBlur=13;
+  ctx.fillStyle="#e4ffff";ctx.shadowBlur=9;
   for(const side of [-1,1]){
     const x=side<0?W*.14:W*.86;
     ctx.fillRect(x-W*.047,(H*.36+scan*H*.235),W*.094,2);
@@ -1910,7 +1910,7 @@ function draw() {
 function loop(timestamp) {
   if (!lastTime) lastTime = timestamp;
 
-  const dt = Math.min((timestamp-lastTime)/1000,0.035);
+  const dt = Math.min((timestamp-lastTime)/1000,0.05);
   lastTime = timestamp;
 
   if (running && !paused) update(dt);
