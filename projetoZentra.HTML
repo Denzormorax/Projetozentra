@@ -541,7 +541,7 @@ function spawnBoss() {
     ]};
 }
 function activeBossCannons(){return boss?boss.cannons.filter(c=>c.group===boss.phase):[];}
-function bossCannonWorld(c){return{x:boss.x+c.x*boss.w,y:boss.y+c.y*boss.h};}
+function bossCannonWorld(c){return{x:boss.x-c.x*boss.w,y:boss.y-c.y*boss.h};}
 function bossShoot(c){
   const p=bossCannonWorld(c),dx=player.x-p.x,dy=player.y-p.y,len=Math.hypot(dx,dy)||1,speed=92;
   enemyBullets.push({x:p.x,y:p.y,vx:dx/len*speed,vy:dy/len*speed,radius:7,color:"#8bbcff",missile:true,angle:Math.atan2(dy,dx)});
@@ -614,7 +614,7 @@ function spawnEnemy() {
     maxHp: hp,
     speed: enemyType === "blue" || enemyType === "green" ? 0 : enemyType === "heavy" ? 65 : enemyType === "fast" ? 145 : 90,
     phase: Math.random() * 6,
-    shoot: enemyType === "blue" || enemyType === "green" ? 999 : 1.2 + Math.random() * 2,
+    shoot: enemyType === "blue" ? 0.9 + Math.random() * 0.5 : enemyType === "green" ? 999 : 1.2 + Math.random() * 2,
     color: enemyType === "green" ? "#38d66b" : enemyType === "blue" ? "#168dff" : enemyType === "heavy" ? "#ffcf36" : enemyType === "fast" ? "#ff4bd8" : "#ff4c65",
     special: enemyType === "blue",
     specialTimer: 15,
@@ -1632,12 +1632,19 @@ function drawBullets() {
 
     if(b.missile){
       ctx.save();ctx.translate(b.x,b.y);ctx.rotate(b.angle-Math.PI/2);
-      const pulse=.75+.25*Math.sin(elapsed*24+b.x*.03);
-      ctx.globalCompositeOperation="lighter";ctx.fillStyle="#ff8b43";ctx.globalAlpha=.8;
-      ctx.beginPath();ctx.moveTo(-3,5);ctx.lineTo(0,13+4*pulse);ctx.lineTo(3,5);ctx.closePath();ctx.fill();
-      ctx.globalAlpha=1;ctx.fillStyle="#dff7ff";
-      ctx.beginPath();ctx.moveTo(0,-11);ctx.lineTo(5,-2);ctx.lineTo(3,7);ctx.lineTo(-3,7);ctx.lineTo(-5,-2);ctx.closePath();ctx.fill();
-      ctx.fillStyle="#5599e8";ctx.fillRect(-2.2,-4,4.4,8);ctx.restore();continue;
+      const pulse=.78+.22*Math.sin(elapsed*24+b.x*.03);
+      // Exaustão pequena azul, rosa e roxa, no mesmo estilo das turbinas do jogador.
+      ctx.globalCompositeOperation="lighter";
+      const jet=ctx.createLinearGradient(0,5,0,12*pulse);
+      jet.addColorStop(0,"#ffffff");jet.addColorStop(.28,"#55efff");jet.addColorStop(.62,"#397dff");jet.addColorStop(1,"rgba(190,55,255,0)");
+      ctx.fillStyle=jet;ctx.globalAlpha=.9;
+      ctx.beginPath();ctx.moveTo(-2.1,4);ctx.quadraticCurveTo(-1.7,8,0,10*pulse);ctx.quadraticCurveTo(1.7,8,2.1,4);ctx.closePath();ctx.fill();
+      ctx.globalAlpha=1;ctx.fillStyle="#eafaff";ctx.strokeStyle="#7cbce9";ctx.lineWidth=.8;
+      ctx.beginPath();ctx.moveTo(0,-12);ctx.lineTo(4.5,-3);ctx.lineTo(3.2,7);ctx.lineTo(-3.2,7);ctx.lineTo(-4.5,-3);ctx.closePath();ctx.fill();ctx.stroke();
+      ctx.fillStyle="#3d78b9";ctx.fillRect(-2.1,-4,4.2,9);
+      ctx.fillStyle="#bcefff";ctx.fillRect(-.65,-8,1.3,8);
+      ctx.fillStyle="#213d5c";ctx.fillRect(-4.5,1,1.5,4);ctx.fillRect(3,1,1.5,4);
+      ctx.restore();continue;
     }
     ctx.save();
     // Projétil vermelho-fogo: núcleo quente, corpo alongado e halo intenso.
@@ -1953,28 +1960,93 @@ function drawHangar() {
 }
 
 function drawBoss(){
- if(!boss)return;const b=boss,w=b.w,h=b.h;ctx.save();ctx.translate(b.x,b.y);
+ if(!boss)return;
+ const b=boss,w=b.w,h=b.h;
+ ctx.save();
+ ctx.translate(b.x,b.y);
+ // A nave inteira é girada 180 graus: nariz, cabine, motores e posições visuais
+ // dos canhões passam a apontar para baixo, na direção do jogador.
+ ctx.rotate(Math.PI);
  const pulse=.5+.5*Math.sin(elapsed*3.4);
+ // Motores traseiros compactos, com chama azul/rosa/roxa igual à nave do jogador.
  for(const side of [-1,1]){
-  ctx.fillStyle="#5b8db7";ctx.beginPath();ctx.moveTo(side*w*.24,h*.23);ctx.lineTo(side*w*.39,h*.34);ctx.lineTo(side*w*.34,h*.48);ctx.lineTo(side*w*.19,h*.36);ctx.closePath();ctx.fill();
-  const flame=ctx.createLinearGradient(0,h*.35,0,h*.57);flame.addColorStop(0,"#e9ffff");flame.addColorStop(.35,"#43caff");flame.addColorStop(.72,"#477dff");flame.addColorStop(1,"rgba(154,75,255,0)");
-  ctx.fillStyle=flame;ctx.globalAlpha=.75+.2*pulse;ctx.beginPath();ctx.moveTo(side*w*.25,h*.39);ctx.lineTo(side*w*.22,h*.57);ctx.lineTo(side*w*.18,h*.40);ctx.closePath();ctx.fill();ctx.globalAlpha=1;
+  const ex=side*w*.25,ey=h*.38;
+  ctx.fillStyle="#263f5d";ctx.strokeStyle="#9bc9e8";ctx.lineWidth=1.4;
+  ctx.beginPath();ctx.moveTo(ex-w*.075,ey-h*.035);ctx.lineTo(ex+w*.075,ey-h*.035);
+  ctx.lineTo(ex+w*.055,ey+h*.13);ctx.lineTo(ex-w*.055,ey+h*.13);ctx.closePath();ctx.fill();ctx.stroke();
+  const flame=ctx.createLinearGradient(0,ey,0,ey+h*.19);
+  flame.addColorStop(0,"#ffffff");flame.addColorStop(.2,"#55f4ff");
+  flame.addColorStop(.48,"#347dff");flame.addColorStop(.76,"#a52dff");flame.addColorStop(1,"rgba(255,85,207,0)");
+  ctx.globalAlpha=.72+.22*pulse;ctx.fillStyle=flame;
+  ctx.beginPath();ctx.moveTo(ex-w*.035,ey+h*.025);ctx.quadraticCurveTo(ex-w*.055,ey+h*.12,ex,ey+h*(.17+.025*pulse));
+  ctx.quadraticCurveTo(ex+w*.055,ey+h*.12,ex+w*.035,ey+h*.025);ctx.closePath();ctx.fill();ctx.globalAlpha=1;
  }
+ // Asas blindadas e painéis externos.
+ ctx.fillStyle="#405c78";ctx.strokeStyle="#d9efff";ctx.lineWidth=2;
+ ctx.beginPath();ctx.moveTo(-w*.17,-h*.28);ctx.lineTo(-w*.49,-h*.12);ctx.lineTo(-w*.44,h*.19);
+ ctx.lineTo(-w*.27,h*.36);ctx.lineTo(-w*.16,h*.17);ctx.closePath();ctx.fill();ctx.stroke();
+ ctx.beginPath();ctx.moveTo(w*.17,-h*.28);ctx.lineTo(w*.49,-h*.12);ctx.lineTo(w*.44,h*.19);
+ ctx.lineTo(w*.27,h*.36);ctx.lineTo(w*.16,h*.17);ctx.closePath();ctx.fill();ctx.stroke();
+ // Casco principal metálico com placas e linhas de blindagem.
  const hull=ctx.createLinearGradient(-w*.5,-h*.3,w*.5,h*.35);
- hull.addColorStop(0,"#263d5c");hull.addColorStop(.22,"#9daec1");hull.addColorStop(.42,"#e2e8ee");hull.addColorStop(.57,"#526b87");hull.addColorStop(.78,"#aebdcb");hull.addColorStop(1,"#182d49");
- ctx.fillStyle=hull;ctx.strokeStyle="#d9efff";ctx.lineWidth=2;ctx.beginPath();
- ctx.moveTo(0,-h*.5);ctx.lineTo(w*.22,-h*.37);ctx.lineTo(w*.48,-h*.12);ctx.lineTo(w*.43,h*.25);ctx.lineTo(w*.25,h*.43);ctx.lineTo(0,h*.48);ctx.lineTo(-w*.25,h*.43);ctx.lineTo(-w*.43,h*.25);ctx.lineTo(-w*.48,-h*.12);ctx.lineTo(-w*.22,-h*.37);ctx.closePath();ctx.fill();ctx.stroke();
- ctx.fillStyle="#142b49";ctx.strokeStyle="#8fc9ef";ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(0,-h*.39);ctx.lineTo(w*.13,-h*.17);ctx.lineTo(w*.10,h*.27);ctx.lineTo(0,h*.37);ctx.lineTo(-w*.10,h*.27);ctx.lineTo(-w*.13,-h*.17);ctx.closePath();ctx.fill();ctx.stroke();
- ctx.strokeStyle="rgba(255,255,255,.62)";ctx.lineWidth=1;for(const side of [-1,1]){ctx.beginPath();ctx.moveTo(side*w*.18,-h*.25);ctx.lineTo(side*w*.34,h*.12);ctx.lineTo(side*w*.22,h*.34);ctx.stroke();}
- ctx.fillStyle="#8ceaff";ctx.shadowColor="#45bfff";ctx.shadowBlur=10;ctx.beginPath();ctx.ellipse(0,-h*.04,w*.055,h*.13,0,0,Math.PI*2);ctx.fill();ctx.shadowBlur=0;
- for(const c of b.cannons){if(c.hp<=0)continue;const active=c.group===b.phase,x=c.x*w,y=c.y*h;ctx.save();ctx.translate(x,y);
-  ctx.fillStyle=active?"#a9c7df":"#34475d";ctx.strokeStyle=active?"#e4f8ff":"#60768c";ctx.lineWidth=1.4;
-  ctx.beginPath();ctx.roundRect(-w*.035,-h*.045,w*.07,h*.10,5);ctx.fill();ctx.stroke();
-  ctx.fillStyle=active?"#183d65":"#253448";ctx.fillRect(-w*.012,-h*.07,w*.024,h*.12);
-  if(active){ctx.fillStyle="#8deaff";ctx.shadowColor="#48caff";ctx.shadowBlur=7;ctx.beginPath();ctx.arc(0,0,3+pulse*1.2,0,Math.PI*2);ctx.fill();ctx.shadowBlur=0;
-   ctx.fillStyle="#142438";ctx.fillRect(-w*.035,-h*.095,w*.07,3);ctx.fillStyle="#5de0ff";ctx.fillRect(-w*.035,-h*.095,w*.07*(c.hp/c.maxHp),3);}
+ hull.addColorStop(0,"#182d49");hull.addColorStop(.2,"#829bb3");hull.addColorStop(.39,"#eaf3fa");
+ hull.addColorStop(.53,"#526b87");hull.addColorStop(.76,"#b8c9d8");hull.addColorStop(1,"#1b3452");
+ ctx.fillStyle=hull;ctx.strokeStyle="#e8f8ff";ctx.lineWidth=2.2;ctx.beginPath();
+ ctx.moveTo(0,-h*.5);ctx.lineTo(w*.22,-h*.37);ctx.lineTo(w*.48,-h*.12);
+ ctx.lineTo(w*.43,h*.25);ctx.lineTo(w*.25,h*.43);ctx.lineTo(0,h*.48);
+ ctx.lineTo(-w*.25,h*.43);ctx.lineTo(-w*.43,h*.25);ctx.lineTo(-w*.48,-h*.12);
+ ctx.lineTo(-w*.22,-h*.37);ctx.closePath();ctx.fill();ctx.stroke();
+ // Reforços laterais e placas segmentadas.
+ for(const side of [-1,1]){
+  ctx.fillStyle="#243e5b";ctx.strokeStyle="#9dbbd2";ctx.lineWidth=1;
+  ctx.beginPath();ctx.moveTo(side*w*.2,-h*.28);ctx.lineTo(side*w*.39,-h*.11);
+  ctx.lineTo(side*w*.34,h*.18);ctx.lineTo(side*w*.2,h*.31);ctx.closePath();ctx.fill();ctx.stroke();
+  ctx.strokeStyle="rgba(255,255,255,.72)";ctx.lineWidth=1.2;
+  ctx.beginPath();ctx.moveTo(side*w*.18,-h*.23);ctx.lineTo(side*w*.32,h*.12);ctx.lineTo(side*w*.22,h*.32);ctx.stroke();
+  ctx.fillStyle="#42d9ff";ctx.globalAlpha=.8;
+  for(let k=0;k<3;k++)ctx.fillRect(side*w*.30-w*.012,h*(-.06+k*.055),w*.024,h*.018);
+  ctx.globalAlpha=1;
+ }
+ // Cabine blindada, núcleo luminoso e detalhes do nariz frontal.
+ ctx.fillStyle="#102844";ctx.strokeStyle="#9bdcff";ctx.lineWidth=1.7;ctx.beginPath();
+ ctx.moveTo(0,-h*.39);ctx.lineTo(w*.13,-h*.17);ctx.lineTo(w*.10,h*.27);
+ ctx.lineTo(0,h*.37);ctx.lineTo(-w*.10,h*.27);ctx.lineTo(-w*.13,-h*.17);ctx.closePath();ctx.fill();ctx.stroke();
+ const cockpit=ctx.createLinearGradient(-w*.08,-h*.32,w*.08,h*.24);
+ cockpit.addColorStop(0,"#f5ffff");cockpit.addColorStop(.28,"#5ceaff");cockpit.addColorStop(.62,"#176ca9");cockpit.addColorStop(1,"#07182f");
+ ctx.fillStyle=cockpit;ctx.beginPath();ctx.moveTo(0,-h*.31);ctx.lineTo(w*.07,-h*.13);
+ ctx.lineTo(w*.055,h*.20);ctx.lineTo(0,h*.28);ctx.lineTo(-w*.055,h*.20);
+ ctx.lineTo(-w*.07,-h*.13);ctx.closePath();ctx.fill();
+ ctx.strokeStyle="#e9ffff";ctx.lineWidth=1;ctx.beginPath();
+ ctx.moveTo(-w*.11,-h*.16);ctx.lineTo(-w*.055,h*.23);ctx.moveTo(w*.11,-h*.16);ctx.lineTo(w*.055,h*.23);ctx.stroke();
+ ctx.fillStyle="#8ceaff";ctx.shadowColor="#45bfff";ctx.shadowBlur=11;
+ ctx.beginPath();ctx.ellipse(0,h*.015,w*.045,h*.105,0,0,Math.PI*2);ctx.fill();ctx.shadowBlur=0;
+ // Canhões com torres articuladas; cada tubo gira suavemente para mirar a nave do jogador.
+ for(const c of b.cannons){
+  if(c.hp<=0)continue;
+  const active=c.group===b.phase;
+  const lx=c.x*w,ly=c.y*h;
+  const world=bossCannonWorld(c);
+  const worldAngle=Math.atan2(player.y-world.y,player.x-world.x);
+  const localAngle=worldAngle-Math.PI;
+  ctx.save();ctx.translate(lx,ly);
+  ctx.fillStyle=active?"#9ebbd2":"#34475d";ctx.strokeStyle=active?"#effbff":"#71869a";ctx.lineWidth=1.5;
+  ctx.beginPath();ctx.roundRect(-w*.038,-h*.047,w*.076,h*.094,6);ctx.fill();ctx.stroke();
+  ctx.fillStyle="#172e49";ctx.beginPath();ctx.arc(0,0,w*.029,0,Math.PI*2);ctx.fill();
+  ctx.save();ctx.rotate(localAngle+Math.PI/2);
+  ctx.fillStyle=active?"#c9e6f7":"#657b90";ctx.strokeStyle="#f1fbff";ctx.lineWidth=1;
+  ctx.beginPath();ctx.roundRect(-w*.014,-h*.105,w*.028,h*.12,3);ctx.fill();ctx.stroke();
+  ctx.fillStyle=active?"#173e61":"#27384b";ctx.fillRect(-w*.009,-h*.105,w*.018,h*.075);
+  ctx.fillStyle=active?"#8deaff":"#53687d";ctx.fillRect(-w*.018,-h*.115,w*.036,h*.018);
   ctx.restore();
- }ctx.restore();
+  if(active){
+   ctx.fillStyle="#8deaff";ctx.shadowColor="#48caff";ctx.shadowBlur=7;
+   ctx.beginPath();ctx.arc(0,0,3+pulse*1.2,0,Math.PI*2);ctx.fill();ctx.shadowBlur=0;
+   ctx.fillStyle="#142438";ctx.fillRect(-w*.035,-h*.095,w*.07,3);
+   ctx.fillStyle="#5de0ff";ctx.fillRect(-w*.035,-h*.095,w*.07*(c.hp/c.maxHp),3);
+  }
+  ctx.restore();
+ }
+ ctx.restore();
 }
 function draw() {
   ctx.setTransform(DPR,0,0,DPR,0,0);
