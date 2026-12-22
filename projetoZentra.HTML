@@ -293,6 +293,8 @@ let stars = [];
 let nebulae = [];
 let bullets = [];
 let enemyBullets = [];
+let boss = null;
+let bossTriggered = false;
 let enemies = [];
 let particles = [];
 let explosions = [];
@@ -408,6 +410,8 @@ function resetGame() {
 
   bullets = [];
   enemyBullets = [];
+  boss = null;
+  bossTriggered = false;
   enemies = [];
   particles = [];
   explosions = [];
@@ -523,7 +527,53 @@ pauseButton.addEventListener("click", () => {
   }
 });
 
-function spawnEnemy() {
+
+function spawnBoss() {
+  bossTriggered=true; enemies=[]; enemyBullets=[]; bullets=[];
+  const bw=Math.min(W*.76,430), bh=bw*.56;
+  boss={x:W/2,y:-bh,targetY:H*.17,w:bw,h:bh,phase:0,
+    fireTimers:[.8+Math.random(),1.1+Math.random()],
+    dying:false,deathTimer:0,deathBurst:0,
+    cannons:[
+      {x:-.34,y:-.29,hp:15,maxHp:15,group:0},{x:.34,y:-.29,hp:15,maxHp:15,group:0},
+      {x:-.34,y:.30,hp:15,maxHp:15,group:1},{x:.34,y:.30,hp:15,maxHp:15,group:1},
+      {x:-.23,y:-.02,hp:15,maxHp:15,group:2},{x:.23,y:-.02,hp:15,maxHp:15,group:2}
+    ]};
+}
+function activeBossCannons(){return boss?boss.cannons.filter(c=>c.group===boss.phase):[];}
+function bossCannonWorld(c){return{x:boss.x+c.x*boss.w,y:boss.y+c.y*boss.h};}
+function bossShoot(c){
+  const p=bossCannonWorld(c),dx=player.x-p.x,dy=player.y-p.y,len=Math.hypot(dx,dy)||1,speed=92;
+  enemyBullets.push({x:p.x,y:p.y,vx:dx/len*speed,vy:dy/len*speed,radius:7,color:"#8bbcff",missile:true,angle:Math.atan2(dy,dx)});
+}
+function updateBoss(dt){
+  if(!boss)return;
+  if(boss.dying){
+    boss.deathTimer+=dt;boss.deathBurst-=dt;
+    if(boss.deathBurst<=0&&boss.deathTimer<4){
+      addExplosion(boss.x+(Math.random()-.5)*boss.w*.82,boss.y+(Math.random()-.5)*boss.h*.72,
+        Math.random()<.5?"#7dcaff":"#ffb45c",12);
+      boss.deathBurst=.19+Math.random()*.12;shake=Math.max(shake,2.5);
+    }
+    if(boss.deathTimer>=4){addShipExplosion(boss.x,boss.y,"#8bcfff",boss.w*.48);boss=null;enemyBullets=[];spawnTimer=1;}
+    return;
+  }
+  boss.y+=(boss.targetY-boss.y)*Math.min(1,dt*1.8);
+  boss.x=W/2+Math.sin(elapsed*.32)*W*.055;
+  const cs=activeBossCannons();
+  for(let i=0;i<cs.length;i++){boss.fireTimers[i]-=dt;if(boss.fireTimers[i]<=0){bossShoot(cs[i]);boss.fireTimers[i]=1.7+Math.random()*2;}}
+  const dx=player.x-boss.x,dy=player.y-boss.y;
+  if(Math.abs(dx)<boss.w*.38&&Math.abs(dy)<boss.h*.34)damagePlayer();
+}
+function damageBossCannon(c,b){
+  c.hp=Math.max(0,c.hp-1);addExplosion(b.x,b.y,"#9beaff",5);
+  if(activeBossCannons().every(x=>x.hp<=0)){
+    if(boss.phase<2){boss.phase++;boss.fireTimers=[1+Math.random(),1.3+Math.random()];
+      if(boss.phase===2)boss.targetY=H*.29;addExplosion(boss.x,boss.y,"#d8f7ff",24);
+    }else{boss.dying=true;boss.deathTimer=0;boss.deathBurst=0;enemyBullets=[];}
+  }
+}
+function spawnEnemy() {function spawnEnemy() {
   if (totalSpawned >= TOTAL_ENEMIES || intermissionTimer > 0) return;
 
   const spawnIndex = totalSpawned;
@@ -753,6 +803,9 @@ function update(dt) {
     }
   }
 
+
+  if(!bossTriggered&&totalSpawned>=70)spawnBoss();
+  if(boss)updateBoss(dt);
   // Pausa de quatro segundos entre hordas de 50 inimigos resolvidos.
   if (intermissionTimer > 0) intermissionTimer = Math.max(0, intermissionTimer - dt);
 
@@ -762,7 +815,7 @@ function update(dt) {
     TOTAL_ENEMIES,
     (Math.floor(resolvedEnemies / WAVE_SIZE) + 1) * WAVE_SIZE
   );
-  if (!victorySequence && intermissionTimer <= 0 && totalSpawned < waveSpawnLimit) {
+  if (!boss && !victorySequence && intermissionTimer <= 0 && totalSpawned < waveSpawnLimit) {
     spawnTimer -= dt;
     if (spawnTimer <= 0 && enemies.length < 13) {
       spawnEnemy();
@@ -894,6 +947,16 @@ function update(dt) {
       continue;
     }
 
+
+    if(boss&&!boss.dying){
+      let bossHit=false;
+      for(const c of activeBossCannons()){
+        if(c.hp<=0)continue;
+        const p=bossCannonWorld(c),dx=b.x-p.x,dy=b.y-p.y;
+        if(dx*dx+dy*dy<19*19){bullets.splice(i,1);damageBossCannon(c,b);bossHit=true;break;}
+      }
+      if(bossHit)continue;
+    }
     let hit = false;
 
     for (let j = enemies.length - 1; j >= 0; j--) {
@@ -941,6 +1004,9 @@ function update(dt) {
     b.x += b.vx * dt;
     b.y += b.vy * dt;
 
+    if (b.missile && (b.y < -35 || b.y > H + 35 || b.x < -35 || b.x > W + 35)) {
+      enemyBullets.splice(i,1); continue;
+    }
     if (b.y > H + 20 || b.x < -30 || b.x > W + 30) {
       enemyBullets.splice(i, 1);
       continue;
@@ -1563,6 +1629,16 @@ function drawBullets() {
   }
 
   for (const b of enemyBullets) {
+
+    if(b.missile){
+      ctx.save();ctx.translate(b.x,b.y);ctx.rotate(b.angle+Math.PI/2);
+      const pulse=.75+.25*Math.sin(elapsed*24+b.x*.03);
+      ctx.globalCompositeOperation="lighter";ctx.fillStyle="#ff8b43";ctx.globalAlpha=.8;
+      ctx.beginPath();ctx.moveTo(-3,5);ctx.lineTo(0,13+4*pulse);ctx.lineTo(3,5);ctx.closePath();ctx.fill();
+      ctx.globalAlpha=1;ctx.fillStyle="#dff7ff";
+      ctx.beginPath();ctx.moveTo(0,-11);ctx.lineTo(5,-2);ctx.lineTo(3,7);ctx.lineTo(-3,7);ctx.lineTo(-5,-2);ctx.closePath();ctx.fill();
+      ctx.fillStyle="#5599e8";ctx.fillRect(-2.2,-4,4.4,8);ctx.restore();continue;
+    }
     ctx.save();
     // Projétil vermelho-fogo: núcleo quente, corpo alongado e halo intenso.
     const shotColor = b.color || "#ff3b08";
@@ -1875,7 +1951,32 @@ function drawHangar() {
 
   ctx.restore();
 }
-function draw() {
+
+function drawBoss(){
+ if(!boss)return;const b=boss,w=b.w,h=b.h;ctx.save();ctx.translate(b.x,b.y);
+ const pulse=.5+.5*Math.sin(elapsed*3.4);
+ for(const side of [-1,1]){
+  ctx.fillStyle="#5b8db7";ctx.beginPath();ctx.moveTo(side*w*.24,h*.23);ctx.lineTo(side*w*.39,h*.34);ctx.lineTo(side*w*.34,h*.48);ctx.lineTo(side*w*.19,h*.36);ctx.closePath();ctx.fill();
+  const flame=ctx.createLinearGradient(0,h*.35,0,h*.57);flame.addColorStop(0,"#e9ffff");flame.addColorStop(.35,"#43caff");flame.addColorStop(.72,"#477dff");flame.addColorStop(1,"rgba(154,75,255,0)");
+  ctx.fillStyle=flame;ctx.globalAlpha=.75+.2*pulse;ctx.beginPath();ctx.moveTo(side*w*.25,h*.39);ctx.lineTo(side*w*.22,h*.57);ctx.lineTo(side*w*.18,h*.40);ctx.closePath();ctx.fill();ctx.globalAlpha=1;
+ }
+ const hull=ctx.createLinearGradient(-w*.5,-h*.3,w*.5,h*.35);
+ hull.addColorStop(0,"#263d5c");hull.addColorStop(.22,"#9daec1");hull.addColorStop(.42,"#e2e8ee");hull.addColorStop(.57,"#526b87");hull.addColorStop(.78,"#aebdcb");hull.addColorStop(1,"#182d49");
+ ctx.fillStyle=hull;ctx.strokeStyle="#d9efff";ctx.lineWidth=2;ctx.beginPath();
+ ctx.moveTo(0,-h*.5);ctx.lineTo(w*.22,-h*.37);ctx.lineTo(w*.48,-h*.12);ctx.lineTo(w*.43,h*.25);ctx.lineTo(w*.25,h*.43);ctx.lineTo(0,h*.48);ctx.lineTo(-w*.25,h*.43);ctx.lineTo(-w*.43,h*.25);ctx.lineTo(-w*.48,-h*.12);ctx.lineTo(-w*.22,-h*.37);ctx.closePath();ctx.fill();ctx.stroke();
+ ctx.fillStyle="#142b49";ctx.strokeStyle="#8fc9ef";ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(0,-h*.39);ctx.lineTo(w*.13,-h*.17);ctx.lineTo(w*.10,h*.27);ctx.lineTo(0,h*.37);ctx.lineTo(-w*.10,h*.27);ctx.lineTo(-w*.13,-h*.17);ctx.closePath();ctx.fill();ctx.stroke();
+ ctx.strokeStyle="rgba(255,255,255,.62)";ctx.lineWidth=1;for(const side of [-1,1]){ctx.beginPath();ctx.moveTo(side*w*.18,-h*.25);ctx.lineTo(side*w*.34,h*.12);ctx.lineTo(side*w*.22,h*.34);ctx.stroke();}
+ ctx.fillStyle="#8ceaff";ctx.shadowColor="#45bfff";ctx.shadowBlur=10;ctx.beginPath();ctx.ellipse(0,-h*.04,w*.055,h*.13,0,0,Math.PI*2);ctx.fill();ctx.shadowBlur=0;
+ for(const c of b.cannons){if(c.hp<=0)continue;const active=c.group===b.phase,x=c.x*w,y=c.y*h;ctx.save();ctx.translate(x,y);
+  ctx.fillStyle=active?"#a9c7df":"#34475d";ctx.strokeStyle=active?"#e4f8ff":"#60768c";ctx.lineWidth=1.4;
+  ctx.beginPath();ctx.roundRect(-w*.035,-h*.045,w*.07,h*.10,5);ctx.fill();ctx.stroke();
+  ctx.fillStyle=active?"#183d65":"#253448";ctx.fillRect(-w*.012,-h*.07,w*.024,h*.12);
+  if(active){ctx.fillStyle="#8deaff";ctx.shadowColor="#48caff";ctx.shadowBlur=7;ctx.beginPath();ctx.arc(0,0,3+pulse*1.2,0,Math.PI*2);ctx.fill();ctx.shadowBlur=0;
+   ctx.fillStyle="#142438";ctx.fillRect(-w*.035,-h*.095,w*.07,3);ctx.fillStyle="#5de0ff";ctx.fillRect(-w*.035,-h*.095,w*.07*(c.hp/c.maxHp),3);}
+  ctx.restore();
+ }ctx.restore();
+}
+function draw() {function draw() {
   ctx.setTransform(DPR,0,0,DPR,0,0);
   ctx.clearRect(0,0,W,H);
 
@@ -1905,6 +2006,7 @@ function draw() {
     ctx.restore();
   } else {
     for (const e of enemies) drawEnemy(e);
+    drawBoss();
   }
 
   if (running || gameOver) {
