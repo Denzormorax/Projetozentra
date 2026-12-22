@@ -182,6 +182,21 @@ html, body {
   opacity:0; transform:translateY(5px); transition:opacity .2s,transform .2s;
 }
 #mainMenu .menu-toast.show { opacity:1; transform:translateY(0); }
+/* Neon vivo do hangar: animação por opacidade e traços, sem filtros pesados. */
+@keyframes zentraNeonPulse {
+  0%,100% { filter:brightness(1); text-shadow:0 0 8px #35eaff,0 0 22px #087dff,0 0 38px #164cff; }
+  50% { filter:brightness(1.22); text-shadow:0 0 12px #a8ffff,0 0 30px #13bfff,0 0 54px #6b36ff; }
+}
+@keyframes zentraButtonNeon {
+  0%,100% { box-shadow:0 0 10px #2bdcff,0 0 25px #087effbb,inset 0 1px 8px #eaffff99; }
+  50% { box-shadow:0 0 16px #a8ffff,0 0 36px #087eff,0 0 52px #7c35ff,inset 0 1px 12px #ffffffcc; }
+}
+#mainMenu .brand { animation:zentraNeonPulse 2.8s ease-in-out infinite; }
+#mainMenu .subtitle, #mainMenu .ship-caption { animation:zentraNeonPulse 3.6s ease-in-out infinite; }
+#mainMenu #start { animation:zentraButtonNeon 2.2s ease-in-out infinite; }
+#mainMenu .plus-slot { animation:zentraNeonPulse 2.5s ease-in-out infinite; }
+#mainMenu #shopButton { animation:zentraNeonPulse 3.1s ease-in-out infinite; }
+
 @media (max-height:520px) {
   #mainMenu .brand { font-size:25px; }
   #mainMenu .subtitle { margin-top:4px; }
@@ -1320,6 +1335,55 @@ function drawPlayer() {
   ctx.fillStyle = "#7affff";
   ctx.fillRect(-2,2,4,10);
 
+
+  // Camada neon animada do casco: contornos separados preservam os detalhes metálicos.
+  const neonPulse = 0.62 + 0.38 * (0.5 + 0.5 * Math.sin(menuElapsed * 3.4));
+  const neonHue = 188 + Math.sin(menuElapsed * 1.25) * 18;
+  ctx.save();
+  ctx.globalCompositeOperation = "lighter";
+  ctx.globalAlpha = 0.55 + neonPulse * 0.32;
+  ctx.strokeStyle = `hsl(${neonHue},100%,72%)`;
+  ctx.shadowColor = "#28dcff";
+  ctx.shadowBlur = 8 + neonPulse * 7;
+  ctx.lineWidth = 1.05;
+  ctx.beginPath();
+  ctx.moveTo(0,-26);
+  ctx.lineTo(27,10-wingBank);
+  ctx.lineTo(22,17-wingBank*.8);
+  ctx.lineTo(7,12);
+  ctx.lineTo(0,20);
+  ctx.lineTo(-7,12);
+  ctx.lineTo(-22,17+wingBank*.8);
+  ctx.lineTo(-27,10+wingBank);
+  ctx.closePath();
+  ctx.stroke();
+  ctx.strokeStyle = "#b9ffff";
+  ctx.shadowColor = "#9dfaff";
+  ctx.shadowBlur = 11 + neonPulse * 8;
+  ctx.lineWidth = 1.35;
+  ctx.beginPath();
+  ctx.moveTo(0,-35); ctx.lineTo(10,-9); ctx.lineTo(9,15);
+  ctx.lineTo(0,20); ctx.lineTo(-9,15); ctx.lineTo(-10,-9);
+  ctx.closePath(); ctx.stroke();
+  // Filetes de energia percorrem as duas asas e o dorso da nave.
+  const sweep = (menuElapsed * 0.72) % 1;
+  ctx.globalAlpha = 0.48 + neonPulse * 0.45;
+  ctx.strokeStyle = sweep < .5 ? "#ff68f4" : "#62faff";
+  ctx.shadowColor = ctx.strokeStyle;
+  ctx.shadowBlur = 12;
+  ctx.lineWidth = 1.8;
+  ctx.beginPath();
+  ctx.moveTo(-22,13+wingBank*.55); ctx.lineTo(-9,8); ctx.lineTo(-3,2);
+  ctx.moveTo(22,13-wingBank*.55); ctx.lineTo(9,8); ctx.lineTo(3,2);
+  ctx.moveTo(0,-28); ctx.lineTo(0,-8);
+  ctx.stroke();
+  // Cabine com reflexo pulsante, sem cobrir o vidro.
+  ctx.globalAlpha = 0.35 + neonPulse * 0.38;
+  ctx.strokeStyle = "#d7ffff"; ctx.shadowColor = "#53eaff";
+  ctx.shadowBlur = 10; ctx.lineWidth = 1.2;
+  ctx.beginPath(); ctx.ellipse(0,-15,6.2,10.8,0,0,Math.PI*2); ctx.stroke();
+  ctx.restore();
+
   ctx.restore();
 }
 
@@ -1752,6 +1816,54 @@ function drawHangar() {
   ctx.strokeStyle="rgba(70,148,190,.42)";ctx.lineWidth=2;ctx.beginPath();
   ctx.moveTo(W*.08,H*.69);ctx.quadraticCurveTo(W*.18,H*.66,W*.25,H*.73);
   ctx.moveTo(W*.92,H*.69);ctx.quadraticCurveTo(W*.82,H*.66,W*.75,H*.73);ctx.stroke();
+
+  // Anel de acoplagem giratório: três arcos neon em velocidades distintas.
+  ctx.save();
+  ctx.globalCompositeOperation = "lighter";
+  const ringAngle = menuElapsed * 0.92;
+  const ringRx = W * .235, ringRy = Math.max(11,H*.029);
+  for(let layer=0;layer<3;layer++){
+    const a=ringAngle*(layer%2?-1:1)*(1+layer*.18);
+    ctx.save();
+    ctx.globalAlpha=.72-layer*.13;
+    ctx.strokeStyle=layer===1?"#e9ffff":layer===2?"#c35dff":"#39eaff";
+    ctx.shadowColor=layer===2?"#a34cff":"#24dfff";
+    ctx.shadowBlur=10+layer*3;
+    ctx.lineWidth=layer===1?1.5:2.2;
+    ctx.beginPath();
+    ctx.ellipse(cx,py,ringRx-layer*W*.012,ringRy-layer*H*.0018,a,
+      .18+layer*.9,Math.PI*1.48+layer*.9);
+    ctx.stroke();
+    ctx.restore();
+  }
+  // Pontos luminosos percorrem a circunferência continuamente.
+  for(let i=0;i<8;i++){
+    const a=ringAngle*1.35+i*Math.PI/4;
+    const x=cx+Math.cos(a)*W*.235;
+    const y=py+Math.sin(a)*Math.max(11,H*.029);
+    const dot=2.1+1.1*(.5+.5*Math.sin(menuElapsed*5+i));
+    ctx.globalAlpha=.65+.3*Math.sin(menuElapsed*4+i);
+    ctx.fillStyle=i%2?"#f4a5ff":"#caffff";
+    ctx.shadowColor=ctx.fillStyle; ctx.shadowBlur=12;
+    ctx.beginPath();ctx.arc(x,y,dot,0,Math.PI*2);ctx.fill();
+  }
+  // Linhas neon pulsantes nas vigas, colunas e estações laterais.
+  ctx.globalAlpha=.38+.28*(.5+.5*Math.sin(menuElapsed*2.6));
+  ctx.strokeStyle="#35dfff";ctx.shadowColor="#24bfff";ctx.shadowBlur=9;ctx.lineWidth=1.4;
+  ctx.beginPath();
+  ctx.moveTo(W*.12,topY+25);ctx.lineTo(W*.88,topY+25);
+  ctx.moveTo(W*.075,topY+55);ctx.lineTo(W*.075,floorY-36);
+  ctx.moveTo(W*.925,topY+55);ctx.lineTo(W*.925,floorY-36);
+  ctx.stroke();
+  const scan=(menuElapsed*.22)%1;
+  ctx.globalAlpha=.52;
+  ctx.fillStyle="#bafaff";ctx.shadowBlur=13;
+  for(const side of [-1,1]){
+    const x=side<0?W*.14:W*.86;
+    ctx.fillRect(x-W*.047,ySafe(H*.36+scan*H*.235),W*.094,2);
+  }
+  ctx.restore();
+
   ctx.restore();
 }
 function draw() {
