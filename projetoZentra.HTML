@@ -191,11 +191,11 @@ html, body {
   0%,100% { box-shadow:0 0 12px #32eaff,0 0 27px #087effcc,inset 0 1px 9px #eaffffbb; }
   50% { box-shadow:0 0 18px #c4ffff,0 0 34px #00bfff,0 0 46px #754dff,inset 0 1px 12px #ffffffdd; }
 }
-#mainMenu .brand { animation:zentraNeonPulse 2.8s ease-in-out infinite; }
-#mainMenu .subtitle, #mainMenu .ship-caption { animation:zentraNeonPulse 3.6s ease-in-out infinite; }
-#mainMenu #start { animation:zentraButtonNeon 2.2s ease-in-out infinite; }
-#mainMenu .plus-slot { animation:zentraNeonPulse 2.5s ease-in-out infinite; }
-#mainMenu #shopButton { animation:zentraNeonPulse 3.1s ease-in-out infinite; }
+/* Identidade visual mais sóbria: brilho reservado aos pequenos indicadores. */
+#mainMenu .brand { text-shadow:0 1px 8px #071522; }
+#mainMenu .subtitle, #mainMenu .ship-caption { text-shadow:0 1px 5px #071522; }
+#mainMenu #start { animation:zentraButtonNeon 3.8s ease-in-out infinite; }
+#mainMenu .plus-slot, #mainMenu #shopButton { animation:none; }
 
 @media (max-height:520px) {
   #mainMenu .brand { font-size:25px; }
@@ -1824,168 +1824,139 @@ function drawEffects() {
 
 
 function drawHangar() {
-  // Hangar militar espacial em camadas vetoriais leves para manter bom desempenho.
-  const pulse = 0.76 + Math.sin(menuElapsed * 1.15) * 0.12;
-  const cx = W * 0.5, topY = H * 0.135, floorY = H * 0.785;
-  const left = W * 0.035, right = W * 0.965;
+  // Hangar industrial de metal: painéis largos, juntas discretas e iluminação funcional.
+  const cx=W*.5, roof=H*.13, floorY=H*.79;
+  const pulse=.5+.5*Math.sin(menuElapsed*1.25);
   ctx.save();
 
-  // Paredes metálicas segmentadas.
-  const wall = ctx.createLinearGradient(0,topY,0,floorY);
-  wall.addColorStop(0,"rgba(13,39,68,0.78)");
-  wall.addColorStop(.52,"rgba(7,23,43,0.58)");
-  wall.addColorStop(1,"rgba(2,9,23,0.20)");
-  ctx.fillStyle=wall; ctx.fillRect(left,topY,right-left,floorY-topY);
-  for(let i=0;i<8;i++){
-    const x=left+(right-left)*i/8, w=(right-left)/8-3;
-    ctx.fillStyle=i%2?"rgba(35,72,103,.15)":"rgba(3,16,34,.22)";
-    ctx.fillRect(x+2,topY+35,w,floorY-topY-45);
-    // Molduras dos grandes painéis metálicos com feixes neon pulsantes.
-    const panelPulse=.52+.30*(.5+.5*Math.sin(menuElapsed*2.2+i*.55));
-    ctx.save();
-    ctx.globalAlpha=panelPulse;
-    ctx.strokeStyle=i%2?"#39dfff":"#a66bff";
-    ctx.shadowColor=ctx.strokeStyle;ctx.shadowBlur=6;
-    ctx.lineWidth=1.7;ctx.strokeRect(x+2,topY+35,w,floorY-topY-45);
-    ctx.globalAlpha=.55+.35*(.5+.5*Math.sin(menuElapsed*1.8+i));
-    ctx.shadowBlur=3;ctx.lineWidth=1;
-    ctx.strokeRect(x+6,topY+39,w-8,floorY-topY-53);
-    ctx.restore();
-    for(let k=0;k<3;k++){ctx.fillStyle="rgba(100,205,242,.32)";ctx.fillRect(x+9,topY+55+k*42,3,12);}
-  }
+  // Fundo profundo e casco metálico contínuo.
+  const bg=ctx.createLinearGradient(0,0,0,H);
+  bg.addColorStop(0,"#101b29"); bg.addColorStop(.48,"#182838"); bg.addColorStop(1,"#050d17");
+  ctx.fillStyle=bg; ctx.fillRect(0,0,W,H);
 
-  // Pórtico blindado, colunas e vigas superiores.
-  ctx.strokeStyle="rgba(76,174,224,.58)";ctx.lineWidth=3;
-  ctx.beginPath();ctx.moveTo(left,floorY);ctx.lineTo(left,topY+27);ctx.lineTo(W*.16,topY);ctx.lineTo(W*.84,topY);ctx.lineTo(right,topY+27);ctx.lineTo(right,floorY);ctx.stroke();
-  ctx.strokeStyle="rgba(24,58,88,.95)";ctx.lineWidth=6;
-  ctx.beginPath();ctx.moveTo(W*.12,topY+25);ctx.lineTo(W*.88,topY+25);ctx.moveTo(W*.18,topY+42);ctx.lineTo(W*.82,topY+42);ctx.stroke();
+  // Parede traseira em grandes chapas de aço escovado.
+  const wall=ctx.createLinearGradient(0,roof,0,floorY);
+  wall.addColorStop(0,"rgba(92,119,139,.42)");
+  wall.addColorStop(.18,"rgba(39,58,74,.88)");
+  wall.addColorStop(1,"rgba(10,22,34,.96)");
+  ctx.fillStyle=wall; ctx.fillRect(W*.035,roof,W*.93,floorY-roof);
   for(let i=0;i<5;i++){
-    const x=W*(.12+i*.19);
-    ctx.fillStyle="rgba(31,70,99,.9)";ctx.fillRect(x-13,topY+22,26,10);
-    ctx.fillStyle="rgba(104,226,255,"+(.35+pulse*.3)+")";ctx.fillRect(x-8,topY+25,16,3);
-    ctx.strokeStyle="rgba(91,165,205,.34)";ctx.lineWidth=2;
-    ctx.beginPath();ctx.moveTo(x,topY+2);ctx.lineTo(x,topY+22);ctx.stroke();
+    const x=W*(.045+i*.183), pw=W*.178;
+    const metal=ctx.createLinearGradient(x,0,x+pw,0);
+    metal.addColorStop(0,"rgba(5,14,23,.40)");
+    metal.addColorStop(.18,"rgba(111,137,153,.13)");
+    metal.addColorStop(.52,"rgba(25,43,58,.10)");
+    metal.addColorStop(1,"rgba(2,10,18,.48)");
+    ctx.fillStyle=metal; ctx.fillRect(x,roof+8,pw-3,floorY-roof-18);
+    ctx.strokeStyle="rgba(164,190,207,.20)"; ctx.lineWidth=1;
+    ctx.strokeRect(x+2,roof+10,pw-7,floorY-roof-23);
+    // Rebites discretos e juntas verticais.
+    for(const sy of [roof+20,floorY-30]){
+      ctx.fillStyle="rgba(190,211,222,.38)";
+      ctx.beginPath();ctx.arc(x+10,sy,1.5,0,Math.PI*2);ctx.arc(x+pw-16,sy,1.5,0,Math.PI*2);ctx.fill();
+    }
+    ctx.fillStyle="rgba(0,0,0,.22)";ctx.fillRect(x+pw-5,roof+15,3,floorY-roof-32);
   }
 
-  // Colunas laterais com luzes de serviço e sinalização de perigo.
+  // Vigas superiores e estrutura reforçada do teto.
+  ctx.fillStyle="#263b4d";ctx.fillRect(0,roof-13,W,18);
+  ctx.fillStyle="#71899a";ctx.fillRect(0,roof-13,W,2);
+  ctx.fillStyle="#0a1723";ctx.fillRect(0,roof+5,W,7);
+  for(let i=0;i<4;i++){
+    const x=W*(.12+i*.25);
+    ctx.fillStyle="#354b5d";ctx.fillRect(x,roof-30,W*.035,42);
+    ctx.fillStyle="rgba(170,196,211,.22)";ctx.fillRect(x+4,roof-28,2,37);
+  }
+
+  // Colunas laterais grossas com luzes de status embutidas.
   for(const side of [-1,1]){
-    const x=side<0?W*.075:W*.925;
-    ctx.fillStyle="rgba(9,30,52,.96)";ctx.fillRect(x-W*.025,topY+42,W*.05,floorY-topY-40);
-    ctx.strokeStyle="rgba(87,174,222,.48)";ctx.lineWidth=1.5;ctx.strokeRect(x-W*.025,topY+42,W*.05,floorY-topY-40);
-    const lx=x+side*W*.035;
-    ctx.fillStyle="rgba(28,158,222,.13)";ctx.fillRect(lx-5,topY+65,10,floorY-topY-120);
-    ctx.fillStyle="rgba(103,226,255,"+(.4*pulse)+")";ctx.fillRect(lx-1.5,topY+72,3,floorY-topY-140);
-    for(let k=0;k<5;k++){ctx.fillStyle="rgba(112,220,255,.55)";ctx.fillRect(lx-4,topY+90+k*48,8,5);}
-    for(let k=0;k<6;k++){ctx.fillStyle=k%2?"rgba(255,183,62,.8)":"rgba(18,30,43,.95)";ctx.fillRect(x-W*.021+k*W*.007,floorY-30,W*.007,8);}
+    const x=side<0?W*.055:W*.945;
+    const cg=ctx.createLinearGradient(x-W*.025,0,x+W*.025,0);
+    cg.addColorStop(0,"#091521");cg.addColorStop(.42,"#526a7b");cg.addColorStop(.58,"#263b4d");cg.addColorStop(1,"#07121e");
+    ctx.fillStyle=cg;ctx.fillRect(x-W*.026,roof+8,W*.052,floorY-roof-8);
+    ctx.strokeStyle="rgba(176,202,216,.25)";ctx.lineWidth=1;ctx.strokeRect(x-W*.026,roof+8,W*.052,floorY-roof-8);
+    ctx.fillStyle="#07121c";ctx.fillRect(x-W*.012,H*.29,W*.024,H*.23);
+    ctx.fillStyle="rgba(65,190,225,"+(.38+.42*pulse)+")";ctx.fillRect(x-2,H*.31,4,H*.18);
+    ctx.fillStyle="rgba(226,242,250,.55)";ctx.fillRect(x-5,H*.27,10,2);
+    ctx.fillStyle="#d19a4b";ctx.fillRect(x-W*.018,floorY-22,W*.036,4);
   }
 
-  // Estações laterais de manutenção, monitores e braços mecânicos.
+  // Consoles industriais laterais: monitores com dados abstratos animados.
   for(const side of [-1,1]){
-    const x=side<0?W*.14:W*.86, bw=W*.105, y=H*.36, bh=H*.235;
-    ctx.fillStyle="rgba(3,14,29,.9)";ctx.fillRect(x-bw/2,y,bw,bh);
-    ctx.strokeStyle="rgba(77,166,215,.55)";ctx.lineWidth=1.5;ctx.strokeRect(x-bw/2,y,bw,bh);
-    ctx.fillStyle="rgba(36,76,105,.8)";ctx.fillRect(x-bw/2+5,y+7,bw-10,H*.034);
-    ctx.fillStyle="rgba(94,228,255,.75)";ctx.fillRect(x-bw/2+9,y+11,bw*.42,2);
-    ctx.fillStyle="rgba(2,23,43,.98)";ctx.fillRect(x-bw/2+7,y+H*.055,bw-14,H*.078);
-    for(let k=0;k<5;k++){ctx.fillStyle=k===1?"rgba(89,235,255,.85)":"rgba(65,145,190,.62)";ctx.fillRect(x-bw/2+11,y+H*(.066+k*.013),bw*(.35+(k%2)*.24),2);}
-    ctx.strokeStyle="rgba(83,186,224,.6)";ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(x,y+H*.15);ctx.lineTo(x,y+H*.19);ctx.lineTo(x+side*W*.03,y+H*.21);ctx.stroke();
-    ctx.fillStyle="rgba(75,205,240,.55)";ctx.fillRect(x-bw*.3,y+H*.218,bw*.6,3);
-    // Braço articulado de manutenção apontando para a área central.
-    ctx.strokeStyle="rgba(106,155,190,.72)";ctx.lineWidth=4;ctx.beginPath();ctx.moveTo(x,y+bh);ctx.lineTo(x+side*W*.035,y+bh+H*.025);ctx.lineTo(x+side*W*.045,y+bh+H*.055);ctx.stroke();
-    ctx.fillStyle="rgba(75,210,255,.7)";ctx.beginPath();ctx.arc(x+side*W*.045,y+bh+H*.055,3,0,Math.PI*2);ctx.fill();
+    const x=side<0?W*.155:W*.845, y=H*.34, w=W*.105, h=H*.22;
+    ctx.fillStyle="#101e2b";ctx.fillRect(x-w/2,y,w,h);
+    ctx.fillStyle="#52697a";ctx.fillRect(x-w/2,y,w,5);
+    ctx.strokeStyle="rgba(173,199,214,.42)";ctx.lineWidth=1.2;ctx.strokeRect(x-w/2,y,w,h);
+    ctx.fillStyle="#06121e";ctx.fillRect(x-w/2+7,y+12,w-14,H*.075);
+    ctx.strokeStyle="rgba(67,174,206,.58)";ctx.lineWidth=1;
+    for(let k=0;k<4;k++){
+      const yy=y+H*(.025+k*.016);
+      ctx.beginPath();ctx.moveTo(x-w*.36,yy);ctx.lineTo(x-w*.36+w*(.42+.12*Math.sin(menuElapsed*1.4+k)),yy);ctx.stroke();
+    }
+    // Cursor de leitura percorre o monitor sem efeitos pesados.
+    const scanY=y+H*.02+(menuElapsed*.035%1)*H*.065;
+    ctx.fillStyle="rgba(103,222,239,"+(.18+.18*pulse)+")";ctx.fillRect(x-w/2+7,scanY,w-14,2);
+    ctx.fillStyle="#31495b";ctx.fillRect(x-w/2+5,y+h-12,w-10,6);
+    ctx.fillStyle="rgba(91,213,229,"+(.45+.35*pulse)+")";ctx.fillRect(x-w/2+9,y+h-10,w*.28,2);
+    // Braço mecânico recolhido junto ao console.
+    ctx.strokeStyle="#8298a7";ctx.lineWidth=4;ctx.beginPath();
+    ctx.moveTo(x,y+h);ctx.lineTo(x+side*W*.018,y+h+H*.035);ctx.lineTo(x+side*W*.035,y+h+H*.04);ctx.stroke();
+    ctx.fillStyle="#a9bdc9";ctx.beginPath();ctx.arc(x+side*W*.035,y+h+H*.04,3,0,Math.PI*2);ctx.fill();
   }
 
-  // Piso de placas metálicas e linhas de perspectiva.
+  // Piso de placas de aço com poucas juntas de perspectiva.
   const floor=ctx.createLinearGradient(0,floorY,0,H);
-  floor.addColorStop(0,"rgba(17,53,80,.34)");floor.addColorStop(.4,"rgba(6,22,39,.86)");floor.addColorStop(1,"rgba(1,5,16,.99)");
+  floor.addColorStop(0,"#263b4b");floor.addColorStop(.16,"#142636");floor.addColorStop(1,"#050c15");
   ctx.fillStyle=floor;ctx.fillRect(0,floorY,W,H-floorY);
-  ctx.strokeStyle="rgba(67,151,197,.24)";ctx.lineWidth=1;ctx.beginPath();
-  for(let i=0;i<=10;i++){const x=W*i/10;ctx.moveTo(cx,floorY);ctx.lineTo(x,H);}
-  for(let i=1;i<=6;i++){const y=floorY+(H-floorY)*i/7;ctx.moveTo(W*.04,y);ctx.lineTo(W*.96,y);}
+  ctx.fillStyle="rgba(174,198,211,.18)";ctx.fillRect(0,floorY,W,2);
+  ctx.strokeStyle="rgba(139,166,183,.16)";ctx.lineWidth=1;ctx.beginPath();
+  for(let i=0;i<=6;i++){const x=W*i/6;ctx.moveTo(cx,floorY);ctx.lineTo(x,H);}
+  for(let i=1;i<=4;i++){const y=floorY+(H-floorY)*i/5;ctx.moveTo(W*.04,y);ctx.lineTo(W*.96,y);}
   ctx.stroke();
-  ctx.strokeStyle="rgba(61,161,211,.48)";ctx.lineWidth=2;ctx.beginPath();
-  ctx.moveTo(W*.18,H);ctx.lineTo(W*.39,floorY+8);ctx.moveTo(W*.82,H);ctx.lineTo(W*.61,floorY+8);ctx.stroke();
+  // Placas frontais largas, sem grades luminosas.
+  for(let i=0;i<4;i++){
+    const x=W*(.08+i*.22);
+    ctx.fillStyle="rgba(0,0,0,.17)";ctx.fillRect(x,H*.91,W*.19,H*.09);
+    ctx.strokeStyle="rgba(157,183,198,.13)";ctx.strokeRect(x,H*.91,W*.19,H*.09);
+  }
 
-  // Faixas de segurança no chão.
+  // Plataforma de manutenção central: aço escuro, aro branco-azulado sutil.
+  const py=H*.742, rx=W*.245, ry=Math.max(13,H*.034);
+  ctx.fillStyle="rgba(0,0,0,.48)";ctx.beginPath();ctx.ellipse(cx,py+8,rx*1.12,ry*1.22,0,0,Math.PI*2);ctx.fill();
+  ctx.fillStyle="#263d4e";ctx.beginPath();ctx.ellipse(cx,py+3,rx,ry*1.05,0,0,Math.PI*2);ctx.fill();
+  ctx.strokeStyle="rgba(171,199,214,.55)";ctx.lineWidth=3;ctx.beginPath();ctx.ellipse(cx,py,rx,ry,0,0,Math.PI*2);ctx.stroke();
+  ctx.strokeStyle="rgba(76,190,215,"+(.48+.22*pulse)+")";ctx.lineWidth=2;
+  ctx.beginPath();ctx.ellipse(cx,py,rx*.86,ry*.78,0,0,Math.PI*2);ctx.stroke();
+
+  // Pequenos módulos de energia deslizam lentamente pela borda da plataforma.
+  for(let i=0;i<6;i++){
+    const a=menuElapsed*.32+i*Math.PI/3;
+    const x=cx+Math.cos(a)*rx*.91,y=py+Math.sin(a)*ry*.86;
+    ctx.fillStyle=i%2?"rgba(119,224,237,.75)":"rgba(211,230,238,.65)";
+    ctx.fillRect(x-3,y-2,6,4);
+  }
+
+  // Refletores superiores: feixes suaves e luzes de serviço pontuais.
   for(const side of [-1,1]){
-    ctx.save();ctx.translate(cx+side*W*.34,H*.91);ctx.rotate(side*.18);
-    for(let k=0;k<8;k++){ctx.fillStyle=k%2?"rgba(255,183,61,.65)":"rgba(12,25,39,.9)";ctx.fillRect(k*7-27,-4,5,8);}
-    ctx.restore();
+    const x=cx+side*W*.23;
+    const beam=ctx.createLinearGradient(x,roof,x,H*.73);
+    beam.addColorStop(0,"rgba(147,205,221,.10)");beam.addColorStop(1,"rgba(91,181,207,0)");
+    ctx.fillStyle=beam;ctx.beginPath();ctx.moveTo(x-7,roof+4);ctx.lineTo(x+7,roof+4);
+    ctx.lineTo(x+side*W*.07,H*.73);ctx.lineTo(x-side*W*.07,H*.73);ctx.closePath();ctx.fill();
+    ctx.fillStyle="rgba(177,235,244,"+(.48+.3*pulse)+")";
+    ctx.fillRect(x-7,roof+2,14,3);
   }
 
-  // Plataforma de acoplagem com anéis luminosos e travas.
-  const py=H*.735;
-  ctx.fillStyle="rgba(2,12,26,.62)";ctx.beginPath();ctx.ellipse(cx,py+6,W*.285,Math.max(16,H*.043),0,0,Math.PI*2);ctx.fill();
-  ctx.strokeStyle="rgba(29,83,121,.9)";ctx.lineWidth=8;ctx.beginPath();ctx.ellipse(cx,py+5,W*.275,Math.max(14,H*.038),0,0,Math.PI*2);ctx.stroke();
-  ctx.strokeStyle="rgba(88,224,255,"+(.58*pulse)+")";ctx.lineWidth=2.5;ctx.beginPath();ctx.ellipse(cx,py,W*.235,Math.max(11,H*.029),0,0,Math.PI*2);ctx.stroke();
-  ctx.strokeStyle="rgba(194,246,255,.68)";ctx.lineWidth=1;ctx.beginPath();ctx.ellipse(cx,py,W*.19,Math.max(8,H*.021),0,0,Math.PI*2);ctx.stroke();
-  for(let i=0;i<8;i++){
-    const a=i*Math.PI/4,x=cx+Math.cos(a)*W*.245,y=py+Math.sin(a)*Math.max(12,H*.031);
-    ctx.save();ctx.translate(x,y);ctx.rotate(a);ctx.fillStyle="rgba(18,50,75,.98)";ctx.fillRect(-8,-4,16,8);
-    ctx.fillStyle="rgba(92,224,255,"+(.55*pulse)+")";ctx.fillRect(-4,-1,8,2);ctx.restore();
-  }
-
-  // Refletores no piso e cabos de energia.
-  for(const side of [-1,1]){
-    const x=cx+side*W*.30,beam=ctx.createLinearGradient(x,H*.48,x,H*.80);
-    beam.addColorStop(0,"rgba(48,164,255,0)");beam.addColorStop(1,"rgba(65,208,255,.14)");
-    ctx.fillStyle=beam;ctx.beginPath();ctx.moveTo(x-side*W*.025,H*.48);ctx.lineTo(x+side*W*.025,H*.48);ctx.lineTo(x+side*W*.09,H*.80);ctx.lineTo(x-side*W*.09,H*.80);ctx.closePath();ctx.fill();
-    ctx.fillStyle="rgba(115,231,255,"+(.55*pulse)+")";ctx.fillRect(x-5,H*.79,10,3);
-  }
-  ctx.strokeStyle="rgba(70,148,190,.42)";ctx.lineWidth=2;ctx.beginPath();
-  ctx.moveTo(W*.08,H*.69);ctx.quadraticCurveTo(W*.18,H*.66,W*.25,H*.73);
-  ctx.moveTo(W*.92,H*.69);ctx.quadraticCurveTo(W*.82,H*.66,W*.75,H*.73);ctx.stroke();
-
-  // Anel de acoplagem giratório: três arcos neon em velocidades distintas.
-  ctx.save();
-  ctx.globalCompositeOperation = "lighter";
-  const ringAngle = menuElapsed * 1.55;
-  const ringRx = W * .235, ringRy = Math.max(11,H*.029);
-  for(let layer=0;layer<3;layer++){
-    const a=ringAngle*(layer%2?-1:1)*(1+layer*.18);
-    ctx.save();
-    ctx.globalAlpha=.72-layer*.13;
-    ctx.strokeStyle=layer===1?"#e9ffff":layer===2?"#c35dff":"#39eaff";
-    ctx.shadowColor=layer===2?"#a34cff":"#24dfff";
-    ctx.shadowBlur=5+layer*1.5;
-    ctx.lineWidth=layer===1?1.5:2.2;
-    ctx.beginPath();
-    ctx.ellipse(cx,py,ringRx-layer*W*.012,ringRy-layer*H*.0018,a,
-      .18+layer*.9,Math.PI*1.48+layer*.9);
-    ctx.stroke();
-    ctx.restore();
-  }
-  // Pontos luminosos percorrem a circunferência continuamente.
-  for(let i=0;i<8;i++){
-    const a=ringAngle*1.12+i*Math.PI/4;
-    const x=cx+Math.cos(a)*W*.235;
-    const y=py+Math.sin(a)*Math.max(11,H*.029);
-    const dot=2.1+1.1*(.5+.5*Math.sin(menuElapsed*5+i));
-    ctx.globalAlpha=.65+.3*Math.sin(menuElapsed*4+i);
-    ctx.fillStyle=i%2?"#f4a5ff":"#caffff";
-    ctx.shadowColor=ctx.fillStyle; ctx.shadowBlur=5;
-    ctx.beginPath();ctx.arc(x,y,dot,0,Math.PI*2);ctx.fill();
-  }
-  // Linhas neon pulsantes nas vigas, colunas e estações laterais.
-  ctx.globalAlpha=.48+.34*(.5+.5*Math.sin(menuElapsed*2.6));
-  ctx.strokeStyle="#35dfff";ctx.shadowColor="#24bfff";ctx.shadowBlur=6;ctx.lineWidth=1.8;
-  ctx.beginPath();
-  ctx.moveTo(W*.12,topY+25);ctx.lineTo(W*.88,topY+25);
-  ctx.moveTo(W*.075,topY+55);ctx.lineTo(W*.075,floorY-36);
-  ctx.moveTo(W*.925,topY+55);ctx.lineTo(W*.925,floorY-36);
-  ctx.stroke();
-  const scan=(menuElapsed*.22)%1;
-  ctx.globalAlpha=.52;
-  ctx.fillStyle="#e4ffff";ctx.shadowBlur=9;
-  for(const side of [-1,1]){
-    const x=side<0?W*.14:W*.86;
-    ctx.fillRect(x-W*.047,(H*.36+scan*H*.235),W*.094,2);
+  // Indicadores pequenos de atividade nas paredes, com brilho contido.
+  ctx.save();ctx.globalCompositeOperation="lighter";
+  for(let i=0;i<5;i++){
+    const x=W*(.25+i*.125), a=.35+.35*(.5+.5*Math.sin(menuElapsed*2+i));
+    ctx.globalAlpha=a;ctx.fillStyle=i%2?"#70d8e8":"#d0e8ef";
+    ctx.fillRect(x,roof+18,9,2);
   }
   ctx.restore();
-
   ctx.restore();
 }
-
 function drawBoss(){
  if(!boss)return;
  const b=boss,w=b.w,h=b.h;
@@ -2095,7 +2066,7 @@ function draw() {
     player.tilt = 0;
     ctx.save();
     ctx.translate(player.x, player.y);
-    const shipScale = Math.min(2.70, Math.max(1.82, W / 175));
+    const shipScale = Math.min(3.00, Math.max(2.02, W / 158));
     ctx.scale(shipScale, shipScale);
     ctx.translate(-player.x, -player.y);
     drawPlayer();
