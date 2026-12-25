@@ -578,7 +578,16 @@ function updateBoss(dt){
   if(Math.abs(dx)<boss.w*.38&&Math.abs(dy)<boss.h*.34)damagePlayer();
 }
 function damageBossCannon(c,b){
-  c.hp=Math.max(0,c.hp-1);addExplosion(b.x,b.y,"#9beaff",5);
+  const wasIntact=c.hp>0;
+  c.hp=Math.max(0,c.hp-1);
+  if(wasIntact&&c.hp<=0){
+    const p=bossCannonWorld(c);
+    // A arma destruída usa a mesma bola de fogo das naves, em escala compacta.
+    addShipExplosion(p.x,p.y,"#a9c6d8",Math.max(13,boss.w*.052));
+    shake=Math.max(shake,1.8);
+  }else{
+    addExplosion(b.x,b.y,"#9beaff",3);
+  }
   if(activeBossCannons().every(x=>x.hp<=0)){
     if(boss.phase<2){boss.phase++;boss.fireTimers=[1+Math.random(),1.3+Math.random()];
       if(boss.phase===2)boss.targetY=H*.29;addExplosion(boss.x,boss.y,"#d8f7ff",24);
@@ -2005,14 +2014,34 @@ function drawBoss(){
  ctx.beginPath();ctx.ellipse(0,h*.015,w*.045,h*.105,0,0,Math.PI*2);ctx.fill();ctx.shadowBlur=0;
  // Canhões com torres articuladas; cada tubo gira suavemente para mirar a nave do jogador.
  for(const c of b.cannons){
-  if(c.hp<=0)continue;
-  const active=c.group===b.phase;
   const lx=c.x*w,ly=c.y*h;
+  ctx.save();ctx.translate(lx,ly);
+  if(c.hp<=0){
+   // Marca permanente de metal queimado e canhão partido.
+   ctx.fillStyle="rgba(5,9,14,.88)";
+   ctx.beginPath();ctx.ellipse(0,0,w*.052,h*.067,-.12,0,Math.PI*2);ctx.fill();
+   ctx.strokeStyle="rgba(105,119,130,.72)";ctx.lineWidth=2;
+   ctx.beginPath();ctx.ellipse(0,0,w*.043,h*.054,-.12,0,Math.PI*2);ctx.stroke();
+   ctx.fillStyle="#202b34";ctx.fillRect(-w*.025,-h*.018,w*.05,h*.036);
+   ctx.strokeStyle="#53616b";ctx.lineWidth=1;
+   ctx.beginPath();ctx.moveTo(-w*.025,-h*.018);ctx.lineTo(w*.018,h*.012);ctx.moveTo(w*.024,-h*.02);ctx.lineTo(-w*.015,h*.02);ctx.stroke();
+   // Fumaça discreta em três pequenas baforadas, calculadas sem criar partículas.
+   for(let puff=0;puff<3;puff++){
+    const phase=(elapsed*.20+puff*.34+c.x*2+c.y*3)%1;
+    const rise=phase*h*.105;
+    const spread=(puff-1)*w*.014+Math.sin(elapsed*.35+puff+c.x*4)*w*.006;
+    ctx.globalAlpha=(.16*(1-phase))*(puff===1?1:.72);
+    ctx.fillStyle=puff===1?"#9aa5ad":"#65717b";
+    ctx.beginPath();ctx.ellipse(spread,-h*.045-rise,w*(.012+phase*.012),h*(.018+phase*.014),0,0,Math.PI*2);ctx.fill();
+   }
+   ctx.globalAlpha=1;
+   ctx.restore();
+   continue;
+  }
+  const active=c.group===b.phase;
   const world=bossCannonWorld(c);
   const worldAngle=Math.atan2(player.y-world.y,player.x-world.x);
   const localAngle=worldAngle-Math.PI;
-  ctx.save();ctx.translate(lx,ly);
-  ctx.fillStyle=active?"#9ebbd2":"#34475d";ctx.strokeStyle=active?"#effbff":"#71869a";ctx.lineWidth=1.5;
   ctx.beginPath();ctx.roundRect(-w*.038,-h*.047,w*.076,h*.094,6);ctx.fill();ctx.stroke();
   ctx.fillStyle="#172e49";ctx.beginPath();ctx.arc(0,0,w*.029,0,Math.PI*2);ctx.fill();
   ctx.save();ctx.rotate(localAngle+Math.PI/2);
