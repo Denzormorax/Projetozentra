@@ -1417,22 +1417,7 @@ function drawPhaseBackdrop() {
     ctx.restore();
   }
 
-  // Filamentos e redemoinhos de gás: curvas orgânicas finas, sem retângulos.
-  ctx.save();
-  ctx.globalCompositeOperation="screen";
-  for(let i=0;i<9;i++){
-    const bandBase = H*(.12+i*.095);
-    const y = ((bandBase + time*(5.5 + (i%3)*1.2)) % (H + H*.16)) - H*.08;
-    ctx.globalAlpha=.10+(i%3)*.035;
-    ctx.strokeStyle=t.colors[i%4];
-    ctx.lineWidth=2+(i%3)*1.4;
-    ctx.beginPath();
-    ctx.moveTo(-W*.08,y+H*.09);
-    ctx.bezierCurveTo(W*.22,y-H*.13,W*.42,y+H*.16,W*.63,y-H*.035);
-    ctx.bezierCurveTo(W*.79,y-H*.16,W*.91,y+H*.08,W*1.08,y-H*.10);
-    ctx.stroke();
-  }
-  ctx.restore();
+  // As nebulosas ficam livres de filamentos/linhas onduladas; somente nuvens difusas em movimento.
 
   // Elemento de assinatura de cada setor, com brilho controlado e sem blur caro.
   if(selectedPhase===3||selectedPhase===6||selectedPhase===9){
@@ -1469,21 +1454,29 @@ function drawBackground() {
       ["130,205,255","195,155,255","120,245,220","255,155,210","255,220,150"]
     ];
     const palette=themeStars[Math.max(0,Math.min(8,selectedPhase-2))];
+    // Estrelas nítidas: núcleo branco, quatro pontas e brilho colorido discreto.
+    // Geometria vetorial simples, sem filtros ou grandes halos por partícula.
     for(let i=0;i<stars.length;i++){
       const s=stars[i], pulse=(Math.sin(s.twinkle)+1)*.5;
-      const alpha=Math.max(.07,s.alpha*(.24+Math.pow(pulse,2.0)*.76));
+      const alpha=Math.min(1,Math.max(.18,s.alpha*(.42+Math.pow(pulse,2.4)*.58)));
       const tint=palette[(i*7+Math.floor(s.x/Math.max(1,W)*5))%palette.length];
-      ctx.fillStyle=`rgba(${tint},${alpha})`;
-      ctx.beginPath();ctx.arc(s.x,s.y,s.size,0,Math.PI*2);ctx.fill();
-      if(s.size>2.25){
-        ctx.strokeStyle=`rgba(${tint},${alpha*.72})`;ctx.lineWidth=.85;
-        ctx.beginPath();
-        ctx.moveTo(s.x-s.size*2.5,s.y);ctx.lineTo(s.x+s.size*2.5,s.y);
-        ctx.moveTo(s.x,s.y-s.size*2.5);ctx.lineTo(s.x,s.y+s.size*2.5);
-        ctx.stroke();
-        ctx.fillStyle=`rgba(${tint},${alpha*.42})`;
-        ctx.beginPath();ctx.arc(s.x,s.y,s.size*2.8,0,Math.PI*2);ctx.fill();
-      }
+      const r=s.size*(s.size>2.25?1.12:0.82);
+      ctx.fillStyle=`rgba(${tint},${alpha*.42})`;
+      ctx.beginPath();
+      ctx.moveTo(s.x,s.y-r*2.7);ctx.lineTo(s.x+r*.34,s.y-r*.34);
+      ctx.lineTo(s.x+r*2.7,s.y);ctx.lineTo(s.x+r*.34,s.y+r*.34);
+      ctx.lineTo(s.x,s.y+r*2.7);ctx.lineTo(s.x-r*.34,s.y+r*.34);
+      ctx.lineTo(s.x-r*2.7,s.y);ctx.lineTo(s.x-r*.34,s.y-r*.34);
+      ctx.closePath();ctx.fill();
+      ctx.fillStyle=`rgba(255,255,255,${alpha*.96})`;
+      ctx.beginPath();
+      ctx.moveTo(s.x,s.y-r*1.45);ctx.lineTo(s.x+r*.24,s.y-r*.24);
+      ctx.lineTo(s.x+r*1.45,s.y);ctx.lineTo(s.x+r*.24,s.y+r*.24);
+      ctx.lineTo(s.x,s.y+r*1.45);ctx.lineTo(s.x-r*.24,s.y+r*.24);
+      ctx.lineTo(s.x-r*1.45,s.y);ctx.lineTo(s.x-r*.24,s.y-r*.24);
+      ctx.closePath();ctx.fill();
+      ctx.fillStyle=`rgba(255,255,255,${alpha})`;
+      ctx.beginPath();ctx.arc(s.x,s.y,Math.max(.45,r*.28),0,Math.PI*2);ctx.fill();
     }
     return;
   }
