@@ -594,6 +594,7 @@ mapPlay.addEventListener("click", () => {
  if (selectedPhase > unlockedPhase) return;
  levelMap.style.display = "none"; resetGame();
 });
+const PHASE_NAMES = ["Abismo Estelar","Nebulosa Carmesim","Cemitério de Asteroides","Horizonte Azul","Setor Fantasma","Campo de Fragmentos","Eclipse Cósmico","Fenda Galáctica","Núcleo Estelar","Além do Infinito"];
 function renderLevelMap() {
  mapTrack.innerHTML = "";
  for (let phase = 10; phase >= 1; phase--) {
@@ -603,7 +604,7 @@ function renderLevelMap() {
   node.className = "phaseNode" + (unlocked ? " unlocked" : " locked") + (selectedPhase === phase ? " selected" : "") + (bossPhase ? " bossNode" : "");
   node.disabled = !unlocked;
   const icon = unlocked ? (bossPhase ? "✦" : String(phase)) : "🔒";
-  node.innerHTML = '<span class="planet">' + icon + '</span><span class="phaseText"><strong>FASE ' + phase + (bossPhase ? ' • BOSS' : '') + '</strong><small>' + (unlocked ? (bossPhase ? 'CONFRONTO FINAL' : 'SETOR LIBERADO') : 'SETOR BLOQUEADO') + '</small></span>';
+  node.innerHTML = '<span class="planet">' + icon + '</span><span class="phaseText"><strong>FASE ' + phase + (bossPhase ? ' • BOSS' : '') + '</strong><small>' + (unlocked ? PHASE_NAMES[phase-1] : 'SETOR BLOQUEADO') + '</small></span>';
   node.addEventListener("click", () => { if (phase <= unlockedPhase) { selectedPhase = phase; renderLevelMap(); } });
   mapTrack.appendChild(node);
  }
@@ -1364,7 +1365,105 @@ function finishGame(victory) {
 };
 }
 
+function drawPhaseBackdrop() {
+  const themes = [
+    null,
+    {name:"Nebulosa Carmesim",a:"#8e315b",b:"#263c79",kind:"nebula"},
+    {name:"Cemitério de Asteroides",a:"#285c91",b:"#101b35",kind:"asteroids"},
+    {name:"Horizonte Azul",a:"#1685c5",b:"#243d91",kind:"horizon"},
+    {name:"Setor Fantasma",a:"#7542a8",b:"#1c285b",kind:"ghost"},
+    {name:"Campo de Fragmentos",a:"#286e9c",b:"#111d36",kind:"wreckage"},
+    {name:"Eclipse Cósmico",a:"#286bb5",b:"#10162d",kind:"eclipse"},
+    {name:"Fenda Galáctica",a:"#7546bd",b:"#15558b",kind:"rift"},
+    {name:"Núcleo Estelar",a:"#b66a35",b:"#263b70",kind:"star"},
+    {name:"Além do Infinito",a:"#2474bd",b:"#573b9b",kind:"rings"}
+  ];
+  const t = themes[Math.max(1, Math.min(9, selectedPhase - 1))];
+  const bg = ctx.createLinearGradient(0,0,0,H);
+  bg.addColorStop(0,"#02040d"); bg.addColorStop(.58,"#050b1b"); bg.addColorStop(1,"#01030a");
+  ctx.fillStyle=bg; ctx.fillRect(0,0,W,H);
+
+  // Nuvem principal: uma composição diferente por fase, sempre discreta e escura.
+  const cx=W*(t.kind==="horizon"?.52:.5), cy=H*(.42+.035*Math.sin(elapsed*.12));
+  const cloud=ctx.createRadialGradient(cx,cy,2,cx,cy,Math.max(W,H)*.72);
+  cloud.addColorStop(0,t.a+"55"); cloud.addColorStop(.34,t.b+"38"); cloud.addColorStop(1,"#02040d00");
+  ctx.fillStyle=cloud; ctx.fillRect(0,0,W,H);
+
+  ctx.save();
+  if(t.kind==="nebula"||t.kind==="ghost"||t.kind==="rift"||t.kind==="star"){
+    ctx.translate(cx,cy); ctx.rotate(t.kind==="ghost"?.48:t.kind==="rift"?-.62:.18);
+    ctx.scale(1,.34);
+    const band=ctx.createLinearGradient(-W*.6,0,W*.6,0);
+    band.addColorStop(0,"#02040d00"); band.addColorStop(.28,t.b+"22");
+    band.addColorStop(.52,t.a+"66"); band.addColorStop(.76,t.b+"22"); band.addColorStop(1,"#02040d00");
+    ctx.fillStyle=band; ctx.fillRect(-W*.7,-H*.45,W*1.4,H*.9);
+    for(let i=0;i<5;i++){
+      ctx.globalAlpha=.12;
+      ctx.strokeStyle=i%2?t.a:t.b; ctx.lineWidth=10+i*5;
+      ctx.beginPath(); ctx.ellipse(0,0,W*(.16+i*.075),H*(.15+i*.045),0,Math.PI*.05,Math.PI*1.05); ctx.stroke();
+    }
+  }
+  if(t.kind==="asteroids"||t.kind==="wreckage"){
+    for(let i=0;i<22;i++){
+      const x=((i*137.7+43)%997)/997*W, y=((i*251.3+19)%991)/991*H;
+      const r=(i%5+1)*(t.kind==="wreckage"?3.1:2.5);
+      ctx.save(); ctx.translate(x,y); ctx.rotate(i*1.71+elapsed*.008);
+      ctx.fillStyle=i%3?"#111d31":"#1d3550"; ctx.strokeStyle="#52708b66"; ctx.lineWidth=1;
+      ctx.beginPath();
+      for(let k=0;k<7;k++){const a=k*Math.PI*2/7, rr=r*(.72+((i*k+3)%5)*.075);const px=Math.cos(a)*rr,py=Math.sin(a)*rr;k?ctx.lineTo(px,py):ctx.moveTo(px,py);}
+      ctx.closePath();ctx.fill();ctx.stroke();
+      if(t.kind==="wreckage"){ctx.strokeStyle="#6a91aa55";ctx.beginPath();ctx.moveTo(-r*2,-r*.5);ctx.lineTo(r*2,r*.5);ctx.moveTo(-r,r*1.4);ctx.lineTo(r*1.8,-r*1.2);ctx.stroke();}
+      ctx.restore();
+    }
+  }
+  if(t.kind==="horizon"){
+    const py=H*.84;
+    const p=ctx.createRadialGradient(W*.52,py,2,W*.52,py,W*.66);
+    p.addColorStop(0,"#153e78");p.addColorStop(.55,"#092044");p.addColorStop(1,"#02040d00");
+    ctx.fillStyle=p;ctx.fillRect(0,py-H*.25,W,H*.4);
+    ctx.strokeStyle="#5cbcff66";ctx.lineWidth=2;ctx.beginPath();ctx.ellipse(W*.52,py,W*.58,H*.13,0,Math.PI,Math.PI*2);ctx.stroke();
+  }
+  if(t.kind==="eclipse"){
+    const x=W*.52,y=H*.43,r=Math.min(W,H)*.23;
+    const glow=ctx.createRadialGradient(x,y,r*.7,x,y,r*1.65);
+    glow.addColorStop(0,"#00000000");glow.addColorStop(.72,"#328ce055");glow.addColorStop(1,"#02040d00");
+    ctx.fillStyle=glow;ctx.beginPath();ctx.arc(x,y,r*1.65,0,Math.PI*2);ctx.fill();
+    ctx.fillStyle="#02040b";ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.fill();
+    ctx.strokeStyle="#70c9ff99";ctx.lineWidth=3;ctx.beginPath();ctx.arc(x,y,r*1.04,-.35,Math.PI*1.25);ctx.stroke();
+  }
+  if(t.kind==="star"){
+    const x=W*.5,y=H*.43,r=Math.min(W,H)*.075;
+    const glow=ctx.createRadialGradient(x,y,1,x,y,r*5);
+    glow.addColorStop(0,"#ffe8bbcc");glow.addColorStop(.18,t.a+"88");glow.addColorStop(1,"#02040d00");
+    ctx.fillStyle=glow;ctx.beginPath();ctx.arc(x,y,r*5,0,Math.PI*2);ctx.fill();
+    ctx.fillStyle="#fff0d0";ctx.beginPath();ctx.arc(x,y,r*.28,0,Math.PI*2);ctx.fill();
+    ctx.strokeStyle="#ffd89a88";ctx.lineWidth=1.4;ctx.beginPath();ctx.moveTo(x-r*3,y);ctx.lineTo(x+r*3,y);ctx.moveTo(x,y-r*3);ctx.lineTo(x,y+r*3);ctx.stroke();
+  }
+  if(t.kind==="rings"){
+    const x=W*.72,y=H*.38,r=Math.min(W,H)*.16;
+    ctx.save();ctx.translate(x,y);ctx.rotate(-.28);ctx.scale(1,.32);
+    ctx.strokeStyle="#75baff99";ctx.lineWidth=5;ctx.beginPath();ctx.ellipse(0,0,r*2.15,r*1.15,0,0,Math.PI*2);ctx.stroke();
+    ctx.strokeStyle="#b28bff66";ctx.lineWidth=2;ctx.beginPath();ctx.ellipse(0,0,r*2.45,r*1.32,0,0,Math.PI*2);ctx.stroke();
+    ctx.restore();
+    const planet=ctx.createRadialGradient(x-r*.35,y-r*.4,1,x,y,r);
+    planet.addColorStop(0,"#416b9c");planet.addColorStop(.62,"#132743");planet.addColorStop(1,"#030711");
+    ctx.fillStyle=planet;ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.fill();
+  }
+  ctx.restore();
+}
 function drawBackground() {
+  if (selectedPhase > 1) {
+    drawPhaseBackdrop();
+    // Estrelas originais mantidas para conservar a sensação de profundidade e movimento.
+    for (const s of stars) {
+      const pulse=(Math.sin(s.twinkle)+1)*.5;
+      const alpha=Math.max(.025,s.alpha*(.08+Math.pow(pulse,2.2)*.92));
+      ctx.fillStyle=`rgba(${s.tint},${alpha})`;
+      ctx.beginPath();ctx.arc(s.x,s.y,s.size,0,Math.PI*2);ctx.fill();
+      if(s.size>2.25){ctx.strokeStyle=`rgba(155,210,255,${alpha*.48})`;ctx.lineWidth=.7;ctx.beginPath();ctx.moveTo(s.x-s.size*2.2,s.y);ctx.lineTo(s.x+s.size*2.2,s.y);ctx.moveTo(s.x,s.y-s.size*2.2);ctx.lineTo(s.x,s.y+s.size*2.2);ctx.stroke();}
+    }
+    return;
+  }
   const gradient = ctx.createLinearGradient(0, 0, 0, H);
   gradient.addColorStop(0, "#080b25");
   gradient.addColorStop(0.5, "#090e2b");
