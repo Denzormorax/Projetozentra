@@ -298,6 +298,10 @@ let bossTriggered = false;
 let enemies = [];
 let particles = [];
 let explosions = [];
+let powerUps = [];
+let powerUpDropPlan = new Map();
+let fireRateLevel = 0;
+const MAX_FIRE_RATE_LEVEL = 8;
 
 let pointerDown = false;
 let pointerId = null;
@@ -403,6 +407,18 @@ function resetGame() {
     [greenCandidates[i], greenCandidates[j]] = [greenCandidates[j], greenCandidates[i]];
   }
   greenSpawnSlots = greenCandidates.slice(0, 12);
+
+  // Sorteia 16 inimigos elegíveis (incluindo o chefe cinza): 8 drops de tiro
+  // e 8 de cura, sem repetir a mesma nave. Os dois tipos ficam limitados por batalha.
+  const eligibleDropSources = [...specialSpawnSlots, ...greenSpawnSlots, "boss"];
+  for (let i = eligibleDropSources.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [eligibleDropSources[i], eligibleDropSources[j]] = [eligibleDropSources[j], eligibleDropSources[i]];
+  }
+  powerUpDropPlan = new Map();
+  eligibleDropSources.slice(0, 8).forEach(index => powerUpDropPlan.set(index, "fire"));
+  eligibleDropSources.slice(8, 16).forEach(index => powerUpDropPlan.set(index, "life"));
+
   spawnTimer = 1;
   fireTimer = 0;
   elapsed = 0;
@@ -410,6 +426,8 @@ function resetGame() {
 
   bullets = [];
   enemyBullets = [];
+  powerUps = [];
+  fireRateLevel = 0;
   boss = null;
   bossTriggered = false;
   enemies = [];
@@ -567,7 +585,11 @@ function updateBoss(dt){
         Math.random()<.5?"#7dcaff":"#ffb45c",12);
       boss.deathBurst=.19+Math.random()*.12;shake=Math.max(shake,2.5);
     }
-    if(boss.deathTimer>=4){addShipExplosion(boss.x,boss.y,"#8bcfff",boss.w*.48,true);boss=null;spawnTimer=1;}
+    if(boss.deathTimer>=4){
+      addShipExplosion(boss.x,boss.y,"#8bcfff",boss.w*.48,true);
+      spawnPowerUp("boss", boss.x, boss.y);
+      boss=null;spawnTimer=1;
+    }
     return;
   }
   boss.y+=(boss.targetY-boss.y)*Math.min(1,dt*1.8);
@@ -644,7 +666,8 @@ function spawnEnemy() {
     greenEntering: enemyType === "green",
     greenEntrySpeed: 180,
     shieldHp: enemyType === "green" ? 8 : 0,
-    diving: false
+    diving: false,
+    spawnIndex
   });
 
   totalSpawned++;
@@ -672,7 +695,7 @@ function startVictorySequence() {
 }
 
 function firePlayer() {
-  // Disparo único e central, saindo da ponta da nave.
+  // Disparo único e central; a cadência melhora gradualmente com os oito upgrades.
   bullets.push({
     x: player.x,
     y: player.y - 35,
@@ -681,6 +704,58 @@ function firePlayer() {
     radius: 4,
     damage: 1
   });
+}
+
+function spawnPowerUp(sourceKey, x, y) {
+  const type = powerUpDropPlan.get(sourceKey);
+  if (!type) return;
+  powerUpDropPlan.delete(sourceKey);
+  powerUps.push({ x, y, type, age: 0, radius: 15, speed: 23, phase: Math.random() * Math.PI * 2 });
+}
+
+function collectPowerUp(powerUp) {
+  if (powerUp.type === "fire") {
+    fireRateLevel = Math.min(MAX_FIRE_RATE_LEVEL, fireRateLevel + 1);
+    // Limite final: aproximadamente 2,3 disparos por segundo, sem rajada excessiva.
+    const interval = Math.max(0.14, 0.32 - fireRateLevel * 0.0225);
+    fireTimer = Math.min(fireTimer, interval);
+    addPowerUpBurst(powerUp.x, powerUp.y, "#ffd84a");
+  } else {
+    lives = Math.min(3, lives + 1);
+    addPowerUpBurst(powerUp.x, powerUp.y, "#42f078");
+    updateHUD();
+  }
+}
+
+function addPowerUpBurst(x, y, color) {
+  explosions.push({ x, y, radius: 3, maxRadius: 34, life: 0.38, maxLife: 0.38, color, kind: "hit" });
+  for (let i = 0; i < 18; i++) {
+    const angle = Math.random() * Math.PI * 2;
+    const speed = 45 + Math.random() * 125;
+    const life = 0.35 + Math.random() * 0.32;
+    particles.push({
+      x, y, vx: Math.cos(angle) * speed, vy: Math.sin(angle) * speed,
+      life, maxLife: life, size: 1.5 + Math.random() * 2.5, color, kind: "spark"
+    });
+  }
+  trimEffectLoad();
+}
+
+function updatePowerUps(dt) {
+  for (let i = powerUps.length - 1; i >= 0; i--) {
+    const p = powerUps[i];
+    p.age += dt;
+    // Começa exatamente no local da destruição e desce lentamente.
+    p.y += p.speed * dt;
+    p.phase += dt * 2.4;
+    const dx = p.x - player.x, dy = p.y - player.y;
+    if (dx * dx + dy * dy < (player.radius + p.radius + 4) ** 2) {
+      collectPowerUp(p);
+      powerUps.splice(i, 1);
+      continue;
+    }
+    if (p.y > H + 28) powerUps.splice(i, 1);
+  }
 }
 
 function enemyShoot(enemy) {
@@ -787,7 +862,7 @@ function update(dt) {
     fireTimer -= dt;
     if (fireTimer <= 0) {
       firePlayer();
-      fireTimer = 0.32;
+      fireTimer = Math.max(0.14, 0.32 - fireRateLevel * 0.0225);
     }
   }
 
@@ -799,6 +874,8 @@ function update(dt) {
 
   if (player.invulnerable > 0) player.invulnerable -= dt;
   if (shake > 0) shake = Math.max(0, shake - dt * 25);
+
+  updatePowerUps(dt);
 
   // Nebulosas atravessam continuamente o cenário, como nuvens espaciais em camadas.
   for (const n of nebulae) {
@@ -1009,6 +1086,7 @@ function update(dt) {
 
         if (e.hp <= 0) {
           addShipExplosion(e.x, e.y, e.color, e.size);
+          if (e.type === "blue" || e.type === "green") spawnPowerUp(e.spawnIndex, e.x, e.y);
           score += e.type === "blue" ? 100 : e.type === "green" ? 35 : e.type === "heavy" ? 40 : e.type === "fast" ? 20 : 10;
           enemies.splice(j, 1);
           markEnemyResolved();
@@ -1638,6 +1716,63 @@ function drawEnemy(e) {
   ctx.restore();
 }
 
+function drawPowerUps() {
+  for (const p of powerUps) {
+    const pulse = 0.5 + 0.5 * Math.sin(elapsed * 5 + p.phase);
+    const green = p.type === "life";
+    const glow = green ? "#43ff83" : "#ffd83d";
+    ctx.save();
+    ctx.translate(p.x, p.y);
+    ctx.scale(0.88 + pulse * 0.08, 0.88 + pulse * 0.08);
+    ctx.shadowColor = glow;
+    ctx.shadowBlur = 8 + pulse * 7;
+    ctx.globalAlpha = 0.94 + pulse * 0.06;
+
+    // Emblema alado inspirado na referência enviada: aro aberto e duas asas.
+    ctx.fillStyle = green ? "#d9ffe5" : "#fff18a";
+    ctx.strokeStyle = glow;
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    ctx.moveTo(-7,-7); ctx.lineTo(-22,-12); ctx.lineTo(-19,-2); ctx.lineTo(-8,1);
+    ctx.lineTo(-20,4); ctx.lineTo(-16,12); ctx.lineTo(-7,9); ctx.closePath();
+    ctx.fill(); ctx.stroke();
+    ctx.beginPath();
+    ctx.moveTo(7,-7); ctx.lineTo(22,-12); ctx.lineTo(19,-2); ctx.lineTo(8,1);
+    ctx.lineTo(20,4); ctx.lineTo(16,12); ctx.lineTo(7,9); ctx.closePath();
+    ctx.fill(); ctx.stroke();
+
+    ctx.beginPath(); ctx.arc(0,0,13,-1.08,1.08); ctx.stroke();
+    ctx.beginPath(); ctx.arc(0,0,13,Math.PI-1.08,Math.PI+1.08); ctx.stroke();
+
+    const crystal = ctx.createLinearGradient(-7,-10,7,10);
+    crystal.addColorStop(0,"#ffffff");
+    crystal.addColorStop(0.48,green ? "#7dff9f" : "#fff6bd");
+    crystal.addColorStop(1,green ? "#15994a" : "#b77a25");
+    ctx.fillStyle = crystal;
+    ctx.strokeStyle = green ? "#eaffef" : "#fff8cf";
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.moveTo(0,-12); ctx.lineTo(7,-2); ctx.lineTo(4,9); ctx.lineTo(0,12);
+    ctx.lineTo(-7,4); ctx.closePath(); ctx.fill(); ctx.stroke();
+
+    if (green) {
+      // Cruz médica verde, central e legível mesmo no tamanho pequeno.
+      ctx.shadowBlur = 0;
+      ctx.fillStyle = "#087d35";
+      ctx.fillRect(-1.8,-6,3.6,12);
+      ctx.fillRect(-6, -1.8, 12, 3.6);
+      ctx.strokeStyle = "#eaffef";
+      ctx.lineWidth = 0.7;
+      ctx.strokeRect(-1.8,-6,3.6,12);
+      ctx.strokeRect(-6,-1.8,12,3.6);
+    } else {
+      ctx.fillStyle = "#ffffff";
+      ctx.beginPath(); ctx.arc(0,0,1.5,0,Math.PI*2); ctx.fill();
+    }
+    ctx.restore();
+  }
+}
+
 function drawBullets() {
   for (const b of bullets) {
     ctx.save();
@@ -2095,6 +2230,7 @@ function draw() {
   }
 
   if (running || gameOver) {
+    drawPowerUps();
     drawBullets();
     drawEffects();
     drawPlayer();
