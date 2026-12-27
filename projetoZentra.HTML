@@ -72,6 +72,17 @@ html, body {
   white-space: nowrap;
 }
 #enemies, #lives { white-space: nowrap; word-break: keep-all; }
+#lives {
+  display:flex; align-items:center; justify-content:center;
+  width:70px; min-width:70px; height:22px;
+  gap:3px; overflow:hidden; line-height:1;
+}
+#lives .heartSlot {
+  display:inline-flex; flex:0 0 17px; width:17px;
+  align-items:center; justify-content:center;
+  font-size:18px; line-height:1;
+}
+#lives .heartSlot.empty { opacity:.18; }
 @media (max-width: 420px) {
   #hud { left: 8px; right: 8px; gap: 6px; }
   .panel { padding: 8px 9px; font-size: 10px; letter-spacing: .7px; }
@@ -478,7 +489,8 @@ function resetGame() {
   eligibleDropSources.slice(0, 8).forEach(index => powerUpDropPlan.set(index, "fire"));
   eligibleDropSources.slice(8, 16).forEach(index => powerUpDropPlan.set(index, "life"));
 
-  spawnTimer = 1;
+  // Primeira nave entra quase imediatamente; o intervalo normal vale após o primeiro spawn.
+  spawnTimer = 0.08;
   fireTimer = 0;
   elapsed = 0;
   shake = 0;
@@ -516,7 +528,12 @@ function resetGame() {
 function updateHUD() {
   scoreEl.textContent = score;
   enemiesEl.textContent = totalSpawned + " / " + TOTAL_ENEMIES;
-  livesEl.textContent = "♥ ".repeat(lives).trim() || "—";
+  // Três posições permanentes: vidas perdidas ficam vazias sem encolher o painel.
+  livesEl.innerHTML = Array.from({length:3}, (_, i) =>
+    '<span class="heartSlot' + (i < lives ? '' : ' empty') + '">' +
+    (i < lives ? '♥' : '♡') + '</span>'
+  ).join("");
+  livesEl.setAttribute("aria-label", lives + " de 3 vidas");
 }
 
 function pointerPosition(e) {
