@@ -342,6 +342,9 @@ let gameOver = false;
 let lastTime = 0;
 let elapsed = 0;
 let menuElapsed = 0;
+let launchIntro = false;
+let launchIntroTime = 0;
+const LAUNCH_INTRO_DURATION = 1.65;
 
 let score = 0;
 let lives = 3;
@@ -489,8 +492,10 @@ function resetGame() {
   eligibleDropSources.slice(0, 8).forEach(index => powerUpDropPlan.set(index, "fire"));
   eligibleDropSources.slice(8, 16).forEach(index => powerUpDropPlan.set(index, "life"));
 
-  // Primeira nave entra quase imediatamente; o intervalo normal vale após o primeiro spawn.
+  // Entrada cinematográfica antes do início da batalha.
   spawnTimer = 0.08;
+  launchIntro = true;
+  launchIntroTime = 0;
   fireTimer = 0;
   elapsed = 0;
   shake = 0;
@@ -506,12 +511,12 @@ function resetGame() {
   explosions = [];
 
   player.x = W / 2;
-  player.y = H * 0.78;
+  player.y = H + 75;
   player.invulnerable = 0;
   player.powerUpSweep = null;
 
-  targetX = player.x;
-  targetY = player.y;
+  targetX = W / 2;
+  targetY = H * 0.78;
 
   running = true;
   paused = false;
@@ -545,7 +550,7 @@ function pointerPosition(e) {
 }
 
 canvas.addEventListener("pointerdown", e => {
-  if (!running || paused || gameOver || victorySequence) return;
+  if (!running || paused || gameOver || victorySequence || launchIntro) return;
   e.preventDefault();
 
   const p = pointerPosition(e);
@@ -950,8 +955,28 @@ function addShipExplosion(x, y, color, shipSize = 20, cinematic = false) {
 
 function update(dt) {
   if (!running || paused || gameOver) return;
-
   elapsed += dt;
+  if (launchIntro) {
+    launchIntroTime += dt;
+    const p = Math.min(1, launchIntroTime / LAUNCH_INTRO_DURATION);
+    const ease = p * p * (3 - 2 * p);
+    const speedFactor = 1 + 7 * (1 - ease);
+    player.x = W * 0.5;
+    player.y = (H + 75) + (H * 0.78 - (H + 75)) * ease;
+    player.tilt = 0;
+    for (const star of stars) {
+      star.y += star.speed * speedFactor * dt;
+      star.twinkle += dt * star.twinkleSpeed * speedFactor;
+      if (star.y > H) { star.y = -3; star.x = Math.random() * W; }
+    }
+    for (const n of nebulae) {
+      n.y += n.speed * speedFactor * dt;
+      n.x += Math.sin(elapsed * 0.06 + n.phase) * n.drift * speedFactor * dt;
+      if (n.y - n.ry > H + 12) { n.y = -n.ry - 12; n.x = W * (0.1 + Math.random() * 0.8); }
+    }
+    if (p >= 1) { launchIntro = false; spawnTimer = 0.08; fireTimer = 0; }
+    return;
+  }
 
   // Movimento manual fica bloqueado durante a saída de vitória.
   if (!victorySequence && pointerDown) {
@@ -981,7 +1006,7 @@ function update(dt) {
 
   if (player.invulnerable > 0) player.invulnerable -= dt;
   if (player.powerUpSweep) {
-    player.powerUpSweep.progress += dt / 0.28;
+    player.powerUpSweep.progress += dt / 0.42;
     if (player.powerUpSweep.progress >= 1) player.powerUpSweep = null;
   }
   if (shake > 0) shake = Math.max(0, shake - dt * 25);
@@ -1684,9 +1709,10 @@ function drawPlayer() {
     ctx.clip();
     const beam = ctx.createLinearGradient(0,scanY-13,0,scanY+13);
     beam.addColorStop(0,"rgba(255,255,255,0)");
-    beam.addColorStop(.42,sweep.color+"33");
-    beam.addColorStop(.5,"#ffffff");
-    beam.addColorStop(.58,sweep.color+"66");
+    beam.addColorStop(.30,sweep.color+"88");
+    beam.addColorStop(.46,"#ffffff");
+    beam.addColorStop(.54,sweep.color+"cc");
+    beam.addColorStop(.70,sweep.color+"66");
     beam.addColorStop(1,"rgba(255,255,255,0)");
     ctx.fillStyle = beam;
     ctx.fillRect(-34,scanY-14,68,28);
@@ -1960,11 +1986,13 @@ function drawBullets() {
 
     if(b.missile){
       ctx.save();ctx.translate(b.x,b.y);
+      // Escala maior apenas no míssil e no jato; a animação original permanece intacta.
+      ctx.scale(1.18,1.18);
       // Nariz local aponta para cima; +90 graus alinha a ponta ao vetor do míssil.
       ctx.rotate(b.angle+Math.PI/2);
       const pulse=.82+.18*Math.sin(elapsed*24+b.x*.03);
       // Mini turbina animada com o mesmo fogo azul, rosa e roxo da nave do jogador.
-      drawEngineFlame(0,6.2,.38,elapsed*.7);
+      drawEngineFlame(0,6.2,.52,elapsed*.7);
       // Casco compacto em prata, cinza metálico e grafite.
       const shell=ctx.createLinearGradient(-4,0,4,0);
       shell.addColorStop(0,"#111923");shell.addColorStop(.22,"#687889");
@@ -2381,6 +2409,18 @@ function draw() {
   }
 
   drawBackground();
+  if (launchIntro) {
+    const p = Math.min(1, launchIntroTime / LAUNCH_INTRO_DURATION);
+    const intensity = 1 - p * 0.82;
+    ctx.save(); ctx.globalAlpha = intensity * 0.72; ctx.strokeStyle = '#b9eaff'; ctx.lineWidth = 1;
+    for (let i = 0; i < 42; i++) {
+      const x = (i * 97.3) % W;
+      const y = (i * 173.7 + elapsed * (900 + (i % 5) * 130)) % H;
+      const len = (24 + (i % 7) * 8) * intensity;
+      ctx.beginPath(); ctx.moveTo(x, y - len); ctx.lineTo(x, y); ctx.stroke();
+    }
+    ctx.restore();
+  }
 
   if (!running && !gameOver) {
     drawHangar();
