@@ -1741,10 +1741,8 @@ function drawPlayer() {
 
 function drawEnemy(e) {
   ctx.save();
-  // Pisca a nave inteira em vermelho somente por um curto instante após cada acerto.
-  if (e.hitFlash > 0 && Math.floor((0.24 - e.hitFlash) / 0.045) % 2 === 0) {
-    ctx.filter = "brightness(1.7) sepia(1) saturate(8) hue-rotate(315deg)";
-  }
+  // Flash de dano sem ctx.filter, que força processamento caro a cada quadro.
+  const redHit = e.hitFlash > 0 && Math.floor((0.24 - e.hitFlash) / 0.045) % 2 === 0;
   ctx.translate(e.x, e.y);
   if (e.type === "green") {
     const aimDx = e.diving ? e.diveVx : (e.aimX || player.x) - e.x;
@@ -1901,6 +1899,18 @@ function drawEnemy(e) {
     ctx.fillRect(-z, -z - 8, z * 2, 3);
     ctx.fillStyle = e.type === "blue" ? "#39caff" : "#ff587d";
     ctx.fillRect(-z, -z - 8, z * 2 * (e.hp / e.maxHp), 3);
+  }
+
+  // Tonalidade vermelha localizada, barata e sem filtro de imagem.
+  if (redHit) {
+    ctx.save();
+    ctx.globalCompositeOperation = "multiply";
+    ctx.globalAlpha = 0.58;
+    ctx.fillStyle = "#ff263f";
+    ctx.beginPath();
+    ctx.ellipse(0, 0, z * 1.22, z * 0.88, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
   }
 
   ctx.restore();
@@ -2360,9 +2370,7 @@ function drawBoss(){
  for(const c of b.cannons){
   const lx=c.x*w,ly=c.y*h;
   ctx.save();ctx.translate(lx,ly);
-  if(c.hitFlash>0&&Math.floor((0.24-c.hitFlash)/0.045)%2===0){
-   ctx.filter="brightness(1.7) sepia(1) saturate(8) hue-rotate(315deg)";
-  }
+  const cannonRedHit=c.hitFlash>0&&Math.floor((0.24-c.hitFlash)/0.045)%2===0;
   if(c.hp<=0){
    // Marca permanente de metal queimado e canhão partido.
    ctx.fillStyle="rgba(5,9,14,.88)";
@@ -2402,6 +2410,11 @@ function drawBoss(){
    ctx.beginPath();ctx.arc(0,0,3+pulse*1.2,0,Math.PI*2);ctx.fill();ctx.shadowBlur=0;
    ctx.fillStyle="#142438";ctx.fillRect(-w*.035,-h*.095,w*.07,3);
    ctx.fillStyle="#5de0ff";ctx.fillRect(-w*.035,-h*.095,w*.07*(c.hp/c.maxHp),3);
+  }
+  if(cannonRedHit){
+   ctx.globalCompositeOperation="multiply";ctx.globalAlpha=.58;ctx.fillStyle="#ff263f";
+   ctx.beginPath();ctx.ellipse(0,0,w*.052,h*.068,0,0,Math.PI*2);ctx.fill();
+   ctx.globalAlpha=1;ctx.globalCompositeOperation="source-over";
   }
   ctx.restore();
  }
