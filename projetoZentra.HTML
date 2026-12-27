@@ -704,6 +704,7 @@ function updateBoss(dt){
   }
   boss.y+=(boss.targetY-boss.y)*Math.min(1,dt*1.8);
   boss.x=W/2+Math.sin(elapsed*.32)*W*.055;
+  for (const c of boss.cannons) if (c.hitFlash > 0) c.hitFlash = Math.max(0, c.hitFlash - dt);
   const cs=activeBossCannons();
   for(let i=0;i<cs.length;i++){boss.fireTimers[i]-=dt;if(boss.fireTimers[i]<=0){bossShoot(cs[i]);boss.fireTimers[i]=1.7+Math.random()*2;}}
   const dx=player.x-boss.x,dy=player.y-boss.y;
@@ -711,6 +712,7 @@ function updateBoss(dt){
 }
 function damageBossCannon(c,b){
   const wasIntact=c.hp>0;
+  c.hitFlash=0.24;
   c.hp=Math.max(0,c.hp-1);
   if(wasIntact&&c.hp<=0){
     const p=bossCannonWorld(c);
@@ -1095,6 +1097,7 @@ function update(dt) {
   // Inimigos
   for (let i = enemies.length - 1; i >= 0; i--) {
     const e = enemies[i];
+    if (e.hitFlash > 0) e.hitFlash = Math.max(0, e.hitFlash - dt);
     e.phase += dt * (e.type === "fast" ? 3.5 : 1.7);
 
     if (e.type === "green") {
@@ -1215,6 +1218,7 @@ function update(dt) {
         // o campo de força. O casco não recebe dano e a nave não pode explodir.
         if (e.type === "green" && e.shieldHp > 0) {
           bullets.splice(i, 1);
+          e.hitFlash = 0.24;
           e.shieldHp = Math.max(0, e.shieldHp - 1); // Cada projétil conta como exatamente 1 ponto de escudo.
           addExplosion(b.x, b.y, "#aaffc1", 8);
           if (e.shieldHp === 0) {
@@ -1223,6 +1227,7 @@ function update(dt) {
           break;
         }
         bullets.splice(i, 1);
+        e.hitFlash = 0.24;
         e.hp -= b.damage;
         addExplosion(b.x, b.y, e.type === "green" ? "#8dffad" : "#54edff", 4);
 
@@ -1736,6 +1741,10 @@ function drawPlayer() {
 
 function drawEnemy(e) {
   ctx.save();
+  // Pisca a nave inteira em vermelho somente por um curto instante após cada acerto.
+  if (e.hitFlash > 0 && Math.floor((0.24 - e.hitFlash) / 0.045) % 2 === 0) {
+    ctx.filter = "brightness(1.7) sepia(1) saturate(8) hue-rotate(315deg)";
+  }
   ctx.translate(e.x, e.y);
   if (e.type === "green") {
     const aimDx = e.diving ? e.diveVx : (e.aimX || player.x) - e.x;
@@ -2351,6 +2360,9 @@ function drawBoss(){
  for(const c of b.cannons){
   const lx=c.x*w,ly=c.y*h;
   ctx.save();ctx.translate(lx,ly);
+  if(c.hitFlash>0&&Math.floor((0.24-c.hitFlash)/0.045)%2===0){
+   ctx.filter="brightness(1.7) sepia(1) saturate(8) hue-rotate(315deg)";
+  }
   if(c.hp<=0){
    // Marca permanente de metal queimado e canhão partido.
    ctx.fillStyle="rgba(5,9,14,.88)";
