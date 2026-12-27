@@ -43,6 +43,9 @@ html, body {
   color: white;
 }
 .panel {
+  flex: 0 0 auto;
+  min-width: 0;
+  white-space: nowrap;
   padding: 9px 13px;
   border: 1px solid #3c7dff88;
   border-radius: 12px;
@@ -53,14 +56,28 @@ html, body {
 }
 .panel strong {
   display: block;
+  white-space: nowrap;
+  word-break: keep-all;
+  overflow-wrap: normal;
   color: #55eaff;
   font-size: 18px;
   margin-top: 4px;
 }
 #rightHud {
   display: flex;
+  flex: 0 0 auto;
+  flex-wrap: nowrap;
   gap: 8px;
   align-items: flex-start;
+  white-space: nowrap;
+}
+#enemies, #lives { white-space: nowrap; word-break: keep-all; }
+@media (max-width: 420px) {
+  #hud { left: 8px; right: 8px; gap: 6px; }
+  .panel { padding: 8px 9px; font-size: 10px; letter-spacing: .7px; }
+  .panel strong { font-size: 16px; letter-spacing: .4px; }
+  #rightHud { gap: 5px; }
+  #pause { padding: 10px 11px; }
 }
 #pause {
   pointer-events: auto;
@@ -399,7 +416,7 @@ function resetGame() {
     const j = Math.floor(Math.random() * (i + 1));
     [specialSpawnSlots[i], specialSpawnSlots[j]] = [specialSpawnSlots[j], specialSpawnSlots[i]];
   }
-  specialSpawnSlots = specialSpawnSlots.slice(0, 23);
+  specialSpawnSlots = specialSpawnSlots.slice(0, 16);
   // Caçadores verdes aparecem em vagas aleatórias, separados dos azuis.
   const greenCandidates = Array.from({length:TOTAL_ENEMIES - 15}, (_, i) => i + 15)
     .filter(index => !specialSpawnSlots.includes(index));
@@ -407,7 +424,7 @@ function resetGame() {
     const j = Math.floor(Math.random() * (i + 1));
     [greenCandidates[i], greenCandidates[j]] = [greenCandidates[j], greenCandidates[i]];
   }
-  greenSpawnSlots = greenCandidates.slice(0, 12);
+  greenSpawnSlots = greenCandidates.slice(0, 8);
 
   // Sorteia 16 inimigos elegíveis (incluindo o chefe cinza): 8 drops de tiro
   // e 8 de cura, sem repetir a mesma nave. Os dois tipos ficam limitados por batalha.
@@ -924,9 +941,15 @@ function update(dt) {
   );
   if (!boss && !victorySequence && intermissionTimer <= 0 && totalSpawned < waveSpawnLimit) {
     spawnTimer -= dt;
-    if (spawnTimer <= 0 && enemies.length < 13) {
+    if (spawnTimer <= 0 && enemies.length < 7) {
+      // Ritmo adaptativo: mais naves na tela significa uma pausa maior antes da próxima entrada.
+      const activeCount = enemies.length;
       spawnEnemy();
-      spawnTimer = 0.72 + Math.random() * 0.65;
+      spawnTimer = activeCount >= 5
+        ? 1.85 + Math.random() * 0.65
+        : activeCount >= 3
+          ? 1.45 + Math.random() * 0.55
+          : 1.15 + Math.random() * 0.5;
     }
   }
 
@@ -2318,6 +2341,7 @@ requestAnimationFrame(loop);
 })();
 </script>
 <!-- Zentra: ajustes de mobilidade, emblemas e varredura de coleta -->
+<!-- Zentra: HUD sem quebra de linha e ritmo de inimigos balanceado -->
 </body>
 </html>
   
