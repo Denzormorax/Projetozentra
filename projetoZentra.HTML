@@ -1224,29 +1224,34 @@ function drawPlatforms() {
       }
       ctx.globalAlpha = 1;
 
-      // Labaredas em três camadas: núcleo branco-amarelo, fogo laranja e borda vermelha.
+      // Labareda menor e mais quente: vermelho, laranja e amarelo em destaque.
       const flame = 0.72 + 0.28 * Math.sin(elapsed * 17 + p.phase);
-      ctx.globalCompositeOperation = "lighter";
-      const fire = ctx.createLinearGradient(0, -5, 0, -38 - flame * 9);
-      fire.addColorStop(0, "#fff9d2");
-      fire.addColorStop(0.18, "#ffe58a");
-      fire.addColorStop(0.42, "#ff9a27");
-      fire.addColorStop(0.72, "#f0441e");
-      fire.addColorStop(1, "rgba(190,25,12,0)");
+      ctx.globalCompositeOperation = "source-over";
+      const fire = ctx.createLinearGradient(0, -3, 0, -27 - flame * 5);
+      fire.addColorStop(0, "#ffcf38");
+      fire.addColorStop(0.22, "#ff9a18");
+      fire.addColorStop(0.52, "#ff5a18");
+      fire.addColorStop(0.82, "#e52b16");
+      fire.addColorStop(1, "rgba(145,18,10,0)");
       ctx.fillStyle = fire;
       ctx.beginPath();
-      ctx.moveTo(-9, 2);
-      ctx.bezierCurveTo(-15, -10, -8 - flame * 4, -20, -3, -39 - flame * 8);
-      ctx.bezierCurveTo(2, -29, 1 + flame * 5, -17, 9, 1);
+      ctx.moveTo(-7, 2);
+      ctx.bezierCurveTo(-11, -7, -7 - flame * 2, -15, -2, -27 - flame * 5);
+      ctx.bezierCurveTo(2, -21, 2 + flame * 3, -12, 7, 1);
       ctx.closePath();
       ctx.fill();
 
-      ctx.fillStyle = "#fff1b0";
-      ctx.globalAlpha = 0.9;
+      // Filete interno amarelo-ouro, sem núcleo branco estourado.
+      const innerFire = ctx.createLinearGradient(0, 0, 0, -21 - flame * 3);
+      innerFire.addColorStop(0, "#ffe45b");
+      innerFire.addColorStop(0.42, "#ffb51f");
+      innerFire.addColorStop(1, "rgba(255,91,18,0)");
+      ctx.fillStyle = innerFire;
+      ctx.globalAlpha = 0.92;
       ctx.beginPath();
-      ctx.moveTo(-3, 0);
-      ctx.quadraticCurveTo(-5, -15, 1 + flame * 2, -27 - flame * 5);
-      ctx.quadraticCurveTo(7, -13, 4, 1);
+      ctx.moveTo(-2.5, 0);
+      ctx.quadraticCurveTo(-4, -10, 1 + flame, -21 - flame * 3);
+      ctx.quadraticCurveTo(5, -10, 3, 1);
       ctx.closePath();
       ctx.fill();
       ctx.globalAlpha = 1;
@@ -1507,7 +1512,7 @@ function update(dt) {
         addExplosion(b.x, b.y, "#8feaff", 4);
         if (platform.cannonHp === 0) {
           platform.destroyed = true;
-          addShipExplosion(cannon.x, cannon.y, "#ff9c48", 18, true);
+          addShipExplosion(cannon.x, cannon.y, "#ff9c48", 18);
           shake = Math.max(shake, 1.2);
         }
         platformHit = true;
