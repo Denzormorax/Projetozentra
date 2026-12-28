@@ -997,8 +997,8 @@ function spawnPlatform() {
     cannonOffsetX: 0,
     cannonHp: hp,
     cannonMaxHp: hp,
-    fireTimer: 0.8 + Math.random() * 0.8,
-    fireInterval: 1.35 + Math.random() * 0.65,
+    fireTimer: 0.55 + Math.random() * 0.45,
+    fireInterval: 0.9 + Math.random() * 0.35,
     destroyed: false,
     phase: Math.random() * Math.PI * 2
   });
@@ -1023,15 +1023,21 @@ function updatePlatforms(dt) {
     if (p.cannonHp > 0 && p.y > 10 && p.y < H * 0.82) {
       p.fireTimer -= dt;
       if (p.fireTimer <= 0) {
-        const origin = platformCannonPosition(p);
-        const dx = player.x - origin.x;
-        const dy = player.y - origin.y;
-        const distance = Math.hypot(dx, dy) || 1;
-        const speed = 190;
+        const cannon = platformCannonPosition(p);
+        const dx = player.x - cannon.x;
+        const dy = player.y - cannon.y;
+        const aim = Math.atan2(dy, dx);
+        const muzzleDistance = 27;
+        const muzzle = {
+          x: cannon.x + Math.cos(aim) * muzzleDistance,
+          y: cannon.y + Math.sin(aim) * muzzleDistance
+        };
+        const distance = Math.hypot(player.x - muzzle.x, player.y - muzzle.y) || 1;
+        const speed = 285;
         enemyBullets.push({
-          x: origin.x, y: origin.y - 13,
-          vx: dx / distance * speed,
-          vy: dy / distance * speed,
+          x: muzzle.x, y: muzzle.y,
+          vx: (player.x - muzzle.x) / distance * speed,
+          vy: (player.y - muzzle.y) / distance * speed,
           radius: 6,
           color: "#ff713d",
           platformCannon: true
@@ -1055,11 +1061,7 @@ function drawPlatforms() {
     const rx = w * 0.5, ry = h * 0.56;
     ctx.save();
 
-    // Sombra projetada e aro lateral: disco circular espesso em perspectiva 3D.
-    ctx.fillStyle = "rgba(0,0,0,.48)";
-    ctx.beginPath();
-    ctx.ellipse(x, y + h * 0.66, rx * 1.06, ry * 1.08, 0, 0, Math.PI * 2);
-    ctx.fill();
+    // Aro lateral metálico sem sombra projetada: aparência limpa no espaço.
 
     const sideMetal = ctx.createLinearGradient(x, y - 2, x, y + h * 0.72);
     sideMetal.addColorStop(0, "#f0f5f7");
@@ -1478,13 +1480,9 @@ function update(dt) {
     if (distance < e.size + player.radius - 5) {
       enemies.splice(i, 1);
       markEnemyResolved();
-      if (e.type === "green") {
-        // O rasante do Caçador Verde é fatal ao tocar na nave.
-        addShipExplosion(player.x, player.y, "#55ff8a", player.radius);
-        finishGame(false);
-      } else {
-        damagePlayer();
-      }
+      // O Caçador Verde também causa somente um ponto de dano;
+      // a invulnerabilidade temporária impede perder várias vidas no mesmo contato.
+      damagePlayer();
     }
   }
 
