@@ -703,16 +703,20 @@ function bossCannonWorld(c){return{x:boss.x-c.x*boss.w,y:boss.y-c.y*boss.h};}
 function bossShoot(c){
   const p=bossCannonWorld(c),dx=player.x-p.x,dy=player.y-p.y,len=Math.hypot(dx,dy)||1,speed=92;
   const angle=Math.atan2(dy,dx);
-  // Pequeno clarão e línguas de plasma na boca do canhão no instante do disparo.
-  addExplosion(p.x,p.y,"#8feaff",2);
+  // A torre aponta para o jogador; o projétil nasce na extremidade real do tubo.
+  // A distância corresponde ao comprimento visível do cano desenhado em drawBoss().
+  const muzzleDistance=boss.h*.115;
+  const muzzle={x:p.x+Math.cos(angle)*muzzleDistance,y:p.y+Math.sin(angle)*muzzleDistance};
+  // Clarão e plasma surgem na boca do canhão, nunca no centro da torre.
+  addExplosion(muzzle.x,muzzle.y,"#8feaff",2);
   for(let k=0;k<3;k++){
     const back=angle+Math.PI+(Math.random()-.5)*.7;
     const v=35+Math.random()*45,life=.10+Math.random()*.07;
-    particles.push({x:p.x,y:p.y,vx:Math.cos(back)*v,vy:Math.sin(back)*v,
+    particles.push({x:muzzle.x,y:muzzle.y,vx:Math.cos(back)*v,vy:Math.sin(back)*v,
       life,maxLife:life,size:1.8+Math.random()*1.3,
       color:k===0?"#ffffff":k===1?"#5cecff":"#a64dff",kind:"spark"});
   }
-  enemyBullets.push({x:p.x,y:p.y,vx:dx/len*speed,vy:dy/len*speed,radius:7,color:"#8bbcff",missile:true,angle,sourceCannon:c});
+  enemyBullets.push({x:muzzle.x,y:muzzle.y,vx:dx/len*speed,vy:dy/len*speed,radius:7,color:"#8bbcff",missile:true,angle,sourceCannon:c});
 }
 function updateBoss(dt){
   if(!boss)return;
@@ -1048,7 +1052,9 @@ function platformCannonPosition(platform) {
 }
 
 function updatePlatforms(dt) {
-  if (platforms.length === 0 && platformsSpawned < 15) {
+  // Durante a presença da nave gigante, nenhuma plataforma nova aparece.
+  // As que já estavam na tela continuam descendo e só são removidas ao sair por baixo.
+  if (!boss && platforms.length === 0 && platformsSpawned < 15) {
     platformSpawnTimer -= dt;
     if (platformSpawnTimer <= 0) spawnPlatform();
   }
