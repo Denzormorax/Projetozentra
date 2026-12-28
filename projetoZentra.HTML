@@ -997,6 +997,7 @@ function spawnPlatform() {
     cannonOffsetX: 0,
     cannonHp: hp,
     cannonMaxHp: hp,
+    cannonDebris: [],
     fireTimer: 0.55 + Math.random() * 0.45,
     fireInterval: 0.9 + Math.random() * 0.35,
     destroyed: false,
@@ -1199,65 +1200,60 @@ function drawPlatforms() {
       ctx.fillStyle = "#ffb45f";
       ctx.fillRect(-15, -35, 30 * (p.cannonHp / p.cannonMaxHp), 3);
     } else {
-      // Canhão carbonizado: a plataforma de aço permanece intacta.
-      ctx.fillStyle = "#171e23";
-      ctx.strokeStyle = "#7b8990";
-      ctx.lineWidth = 1.5;
-      ctx.beginPath();
-      ctx.ellipse(0, 1, 12, 7, 0, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.stroke();
-      ctx.strokeStyle = "#394750";
-      ctx.beginPath();
-      ctx.moveTo(-9, -4); ctx.lineTo(7, 6);
-      ctx.moveTo(9, -5); ctx.lineTo(-6, 7);
-      ctx.stroke();
-
-      // Fumaça em camadas, com expansão e deriva suaves e determinísticas.
-      for (let puff = 0; puff < 5; puff++) {
-        const phase = (elapsed * (0.34 + puff * 0.025) + puff * 0.19 + p.phase * 0.07) % 1;
-        const rise = phase * 35;
-        const drift = Math.sin(elapsed * 1.25 + puff * 1.8 + p.phase) * (3 + puff);
-        ctx.globalAlpha = (0.20 * (1 - phase)) * (puff === 0 ? 1.25 : 1);
-        ctx.fillStyle = puff % 2 ? "#87939a" : "#c1c9cd";
-        ctx.beginPath();
-        ctx.ellipse(drift, -10 - rise, 4 + phase * 7, 5 + phase * 6, phase * 0.3, 0, Math.PI * 2);
-        ctx.fill();
+      // Restos tridimensionais do canhão: peças compactas, presas ao centro
+      // da plataforma. Elas acompanham o deslocamento dela até sair da tela.
+      const debris = p.cannonDebris || [];
+      for (const piece of debris) {
+        ctx.save();
+        ctx.translate(piece.x, piece.y);
+        ctx.rotate(piece.rotation + Math.sin(elapsed * 0.7 + piece.x) * 0.035);
+        const z = piece.size;
+        const metal = ["#dce7eb", "#8799a4", "#526572", "#b6c5cc"][piece.shade];
+        const dark = ["#536672", "#354752", "#263943", "#71838d"][piece.shade];
+        ctx.lineJoin = "round";
+        if (piece.shape === 0) {
+          // Fragmento quadrado com face superior e lateral em perspectiva.
+          ctx.fillStyle = metal;
+          ctx.strokeStyle = "#eaf4f7";
+          ctx.lineWidth = 0.7;
+          ctx.beginPath();
+          ctx.moveTo(-z, -z * 0.55); ctx.lineTo(z * 0.45, -z);
+          ctx.lineTo(z, -z * 0.25); ctx.lineTo(-z * 0.45, z * 0.25);
+          ctx.closePath(); ctx.fill(); ctx.stroke();
+          ctx.fillStyle = dark;
+          ctx.beginPath();
+          ctx.moveTo(-z * 0.45, z * 0.25); ctx.lineTo(z, -z * 0.25);
+          ctx.lineTo(z * 0.72, z * 0.7); ctx.lineTo(-z * 0.68, z * 0.82);
+          ctx.closePath(); ctx.fill();
+        } else if (piece.shape === 1) {
+          // Lasca triangular facetada.
+          ctx.fillStyle = metal;
+          ctx.strokeStyle = "#eaf4f7";
+          ctx.lineWidth = 0.7;
+          ctx.beginPath();
+          ctx.moveTo(0, -z * 1.15); ctx.lineTo(z, z * 0.7); ctx.lineTo(-z * 0.9, z * 0.45);
+          ctx.closePath(); ctx.fill(); ctx.stroke();
+          ctx.fillStyle = dark;
+          ctx.beginPath();
+          ctx.moveTo(0, -z * 1.15); ctx.lineTo(z, z * 0.7); ctx.lineTo(z * 0.08, z * 0.18);
+          ctx.closePath(); ctx.fill();
+        } else {
+          // Pequeno bloco retangular com chanfro lateral.
+          ctx.fillStyle = metal;
+          ctx.strokeStyle = "#eaf4f7";
+          ctx.lineWidth = 0.7;
+          ctx.beginPath();
+          ctx.moveTo(-z, -z * 0.42); ctx.lineTo(z * 0.65, -z * 0.7);
+          ctx.lineTo(z, z * 0.32); ctx.lineTo(-z * 0.65, z * 0.62);
+          ctx.closePath(); ctx.fill(); ctx.stroke();
+          ctx.fillStyle = dark;
+          ctx.beginPath();
+          ctx.moveTo(z * 0.65, -z * 0.7); ctx.lineTo(z, z * 0.32);
+          ctx.lineTo(z * 0.48, z * 0.95); ctx.lineTo(z * 0.12, z * 0.02);
+          ctx.closePath(); ctx.fill();
+        }
+        ctx.restore();
       }
-      ctx.globalAlpha = 1;
-
-      // Labareda menor e mais quente: vermelho, laranja e amarelo em destaque.
-      const flame = 0.72 + 0.28 * Math.sin(elapsed * 17 + p.phase);
-      ctx.globalCompositeOperation = "source-over";
-      const fire = ctx.createLinearGradient(0, -3, 0, -27 - flame * 5);
-      fire.addColorStop(0, "#ffcf38");
-      fire.addColorStop(0.22, "#ff9a18");
-      fire.addColorStop(0.52, "#ff5a18");
-      fire.addColorStop(0.82, "#e52b16");
-      fire.addColorStop(1, "rgba(145,18,10,0)");
-      ctx.fillStyle = fire;
-      ctx.beginPath();
-      ctx.moveTo(-7, 2);
-      ctx.bezierCurveTo(-11, -7, -7 - flame * 2, -15, -2, -27 - flame * 5);
-      ctx.bezierCurveTo(2, -21, 2 + flame * 3, -12, 7, 1);
-      ctx.closePath();
-      ctx.fill();
-
-      // Filete interno amarelo-ouro, sem núcleo branco estourado.
-      const innerFire = ctx.createLinearGradient(0, 0, 0, -21 - flame * 3);
-      innerFire.addColorStop(0, "#ffe45b");
-      innerFire.addColorStop(0.42, "#ffb51f");
-      innerFire.addColorStop(1, "rgba(255,91,18,0)");
-      ctx.fillStyle = innerFire;
-      ctx.globalAlpha = 0.92;
-      ctx.beginPath();
-      ctx.moveTo(-2.5, 0);
-      ctx.quadraticCurveTo(-4, -10, 1 + flame, -21 - flame * 3);
-      ctx.quadraticCurveTo(5, -10, 3, 1);
-      ctx.closePath();
-      ctx.fill();
-      ctx.globalAlpha = 1;
-      ctx.globalCompositeOperation = "source-over";
     }
     ctx.restore();
     ctx.restore();
@@ -1480,9 +1476,9 @@ function update(dt) {
     if (distance < e.size + player.radius - 5) {
       enemies.splice(i, 1);
       markEnemyResolved();
-      // O Caçador Verde também causa somente um ponto de dano;
-      // a invulnerabilidade temporária impede perder várias vidas no mesmo contato.
-      damagePlayer();
+      // O rasante do Caçador Verde retira somente um coração por contato.
+      if (e.type === "green") damageFromGreenDive(e);
+      else damagePlayer();
     }
   }
 
@@ -1510,7 +1506,16 @@ function update(dt) {
         addExplosion(b.x, b.y, "#8feaff", 4);
         if (platform.cannonHp === 0) {
           platform.destroyed = true;
-          addShipExplosion(cannon.x, cannon.y, "#ff9c48", 18);
+          // Fragmentos pequenos de metal ficam presos ao centro da plataforma.
+          // Não há labareda, fumaça nem partículas que se espalhem pela tela.
+          platform.cannonDebris = Array.from({length:9}, (_, k) => ({
+            x: (Math.random() - 0.5) * 23,
+            y: (Math.random() - 0.5) * 12,
+            size: 3.2 + Math.random() * 3.2,
+            rotation: Math.random() * Math.PI,
+            shape: k % 3,
+            shade: k % 4
+          }));
           shake = Math.max(shake, 1.2);
         }
         platformHit = true;
@@ -1653,13 +1658,27 @@ function update(dt) {
 function damagePlayer() {
   if (player.invulnerable > 0 || gameOver) return;
 
-  lives--;
-  player.invulnerable = 1.4;
+  lives = Math.max(0, lives - 1);
+  player.invulnerable = 1.8;
   shake = 9;
 
   addExplosion(player.x, player.y, "#55eaff", 22);
   updateHUD();
 
+  if (lives <= 0) finishGame(false);
+}
+
+// Contato do rasante verde: um único impacto confirmado por inimigo,
+// sempre debitando exatamente um coração e respeitando a invulnerabilidade.
+function damageFromGreenDive(enemy) {
+  if (enemy.greenContactHandled) return;
+  enemy.greenContactHandled = true;
+  if (player.invulnerable > 0 || gameOver) return;
+  lives = Math.max(0, lives - 1);
+  player.invulnerable = 2.0;
+  shake = 9;
+  addExplosion(player.x, player.y, "#55eaff", 22);
+  updateHUD();
   if (lives <= 0) finishGame(false);
 }
 
