@@ -1625,7 +1625,7 @@ function update(dt) {
   // Ao resolver o inimigo 150 (morto ou escapado), a nave assume o controle:
   // centraliza-se e faz um rasante para cima antes de mostrar a vitória.
   if (resolvedEnemies >= TOTAL_ENEMIES && enemies.length === 0 &&
-      platformsSpawned >= 10 && platforms.length === 0 &&
+      platformsSpawned >= 15 && platforms.length === 0 &&
       !victorySequence && !gameOver) {
     startVictorySequence();
   }
