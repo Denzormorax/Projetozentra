@@ -757,6 +757,29 @@ function damageBossCannon(c,b){
     }else{boss.dying=true;boss.deathTimer=0;boss.deathBurst=0;}
   }
 }
+// Paletas exclusivas dos inimigos por fase. A fase 1 preserva integralmente as cores originais.
+function getEnemyPalette(phase, type) {
+  const original = {
+    normal:"#ff4c65", fast:"#ff4bd8", heavy:"#ffcf36", blue:"#168dff", green:"#38d66b",
+    dark:"#171d43", wing:"#20294f", cockpitDark:"#171b3b", hp:"#ff587d",
+    shield:["rgba(91,235,132,0.05)","rgba(151,255,180,0.15)","rgba(218,255,226,0.22)","#9dffb5","#d9ffe2"]
+  };
+  if (phase === 1) return {color:original[type] || original.normal, dark:original.dark, wing:original.wing, cockpitDark:original.cockpitDark, hp:type==="blue"?"#39caff":original.hp, shield:original.shield};
+
+  const themes = {
+    2:{colors:{normal:"#287bb8",fast:"#83c9ee",heavy:"#17456c",blue:"#c0edff",green:"#397fa3"},dark:"#07182b",wing:"#102d49",cockpit:"#061629",hp:"#75cfff",shield:["rgba(55,153,211,0.06)","rgba(105,196,242,0.18)","rgba(202,239,255,0.24)","#63c9ff","#d8f5ff"]},
+    3:{colors:{normal:"#27a866",fast:"#91e8ae",heavy:"#14543b",blue:"#c0ffdc",green:"#438b61"},dark:"#071d17",wing:"#103d2b",cockpit:"#06170f",hp:"#64e6a0",shield:["rgba(53,176,111,0.06)","rgba(116,232,163,0.18)","rgba(211,255,226,0.24)","#65e6a0","#dcffe9"]},
+    4:{colors:{normal:"#c93649",fast:"#ff929b",heavy:"#742433",blue:"#ffc0c7",green:"#9c3546"},dark:"#210912",wing:"#4b1722",cockpit:"#19070d",hp:"#ff7180",shield:["rgba(204,55,76,0.06)","rgba(255,105,124,0.18)","rgba(255,215,220,0.24)","#ff6578","#ffe0e4"]},
+    5:{colors:{normal:"#78b8d7",fast:"#e5f7ff",heavy:"#426985",blue:"#c9efff",green:"#638fa8"},dark:"#0b1b2a",wing:"#29465e",cockpit:"#081522",hp:"#a8e4ff",shield:["rgba(105,183,220,0.06)","rgba(165,220,245,0.18)","rgba(231,249,255,0.25)","#a4e7ff","#effbff"]},
+    6:{colors:{normal:"#8050c7",fast:"#c5a0ff",heavy:"#39205f",blue:"#e0ceff",green:"#7652a0"},dark:"#160d27",wing:"#30204c",cockpit:"#10091d",hp:"#bd91ff",shield:["rgba(135,91,205,0.06)","rgba(188,151,255,0.18)","rgba(235,222,255,0.25)","#bd91ff","#f0e7ff"]},
+    7:{colors:{normal:"#168f91",fast:"#82dfd4",heavy:"#155257",blue:"#c1fff5",green:"#397d70"},dark:"#061d20",wing:"#103c40",cockpit:"#041719",hp:"#62d9ce",shield:["rgba(44,168,159,0.06)","rgba(112,225,211,0.18)","rgba(213,255,249,0.24)","#6ce5d7","#dcfffa"]},
+    8:{colors:{normal:"#b98225",fast:"#f4d27b",heavy:"#624014",blue:"#fff0b7",green:"#9b7838"},dark:"#211708",wing:"#493316",cockpit:"#180f05",hp:"#e9bd5b",shield:["rgba(195,145,48,0.06)","rgba(244,204,112,0.18)","rgba(255,244,207,0.25)","#f0c45e","#fff4d2"]},
+    9:{colors:{normal:"#b83c91",fast:"#f29bd3",heavy:"#592047",blue:"#ffd0ec",green:"#925078"},dark:"#210d1d",wing:"#4b1d40",cockpit:"#190a16",hp:"#ee83c6",shield:["rgba(190,72,151,0.06)","rgba(239,143,202,0.18)","rgba(255,224,244,0.25)","#ed83c5","#ffe7f5"]}
+  };
+  const theme = themes[phase] || themes[2];
+  return {color:theme.colors[type] || theme.colors.normal, dark:theme.dark, wing:theme.wing, cockpitDark:theme.cockpit, hp:theme.hp, shield:theme.shield};
+}
+
 function spawnEnemy() {
   if (totalSpawned >= TOTAL_ENEMIES || intermissionTimer > 0) return;
 
@@ -788,6 +811,7 @@ function spawnEnemy() {
 
   const size = enemyType === "blue" ? 25 : enemyType === "heavy" ? 23 : (enemyType === "fast" || enemyType === "green") ? 15 : 18;
   const hp = enemyType === "blue" ? 12 : enemyType === "heavy" ? 4 : enemyType === "green" ? 1 : enemyType === "fast" ? 1 : 2;
+  const enemyPalette = getEnemyPalette(selectedPhase, enemyType);
 
   enemies.push({
     x: 28 + Math.random() * Math.max(1, W - 56),
@@ -799,7 +823,7 @@ function spawnEnemy() {
     speed: enemyType === "blue" || enemyType === "green" ? 0 : enemyType === "heavy" ? 65 : enemyType === "fast" ? 145 : 90,
     phase: Math.random() * 6,
     shoot: enemyType === "blue" ? 0.9 + Math.random() * 0.5 : enemyType === "green" ? 999 : 1.2 + Math.random() * 2,
-    color: enemyType === "green" ? "#38d66b" : enemyType === "blue" ? "#168dff" : enemyType === "heavy" ? "#ffcf36" : enemyType === "fast" ? "#ff4bd8" : "#ff4c65",
+    color: enemyPalette.color,
     special: enemyType === "blue",
     specialTimer: 15,
     greenAimTimer: 5,
@@ -2216,12 +2240,13 @@ function drawEnemy(e) {
   }
 
   const z = e.size;
+  const palette = getEnemyPalette(selectedPhase, e.type);
   const metal = ctx.createLinearGradient(-z * 1.3, -z, z * 1.3, z);
-  metal.addColorStop(0, "#171d43");
+  metal.addColorStop(0, palette.dark);
   metal.addColorStop(0.28, e.color);
   metal.addColorStop(0.52, "#e4e9ff");
   metal.addColorStop(0.72, e.color);
-  metal.addColorStop(1, "#171d43");
+  metal.addColorStop(1, palette.dark);
 
   // Brilho externo controlado para manter o desenho nítido e econômico.
   ctx.shadowColor = e.color;
@@ -2250,7 +2275,7 @@ function drawEnemy(e) {
   ctx.shadowBlur = 0;
 
   // Asas blindadas e pequenas pontas de armamento laterais.
-  ctx.fillStyle = "#20294f";
+  ctx.fillStyle = palette.wing;
   ctx.strokeStyle = e.color;
   ctx.lineWidth = 1.35;
   ctx.beginPath();
@@ -2319,7 +2344,7 @@ function drawEnemy(e) {
   const cockpit = ctx.createLinearGradient(-z * 0.2, -z * 0.62, z * 0.2, -z * 0.05);
   cockpit.addColorStop(0, "#ffffff");
   cockpit.addColorStop(0.35, e.color);
-  cockpit.addColorStop(1, "#171b3b");
+  cockpit.addColorStop(1, palette.cockpitDark);
   ctx.fillStyle = cockpit;
   ctx.beginPath();
   ctx.ellipse(0, -z * 0.27, z * 0.2, z * 0.29, 0, 0, Math.PI * 2);
@@ -2334,12 +2359,12 @@ function drawEnemy(e) {
     const blink = 0.5 + 0.5 * Math.sin(elapsed * 8.5);
     const strength = 0.16 + e.shieldHp * 0.075;
     ctx.globalAlpha = strength + blink * 0.12;
-    ctx.shadowColor = "#9dffb5";
+    ctx.shadowColor = palette.shield[3];
     ctx.shadowBlur = 7 + blink * 5;
     const field = ctx.createLinearGradient(0, z * 0.18, 0, z * 1.28);
-    field.addColorStop(0, "rgba(91,235,132,0.05)");
-    field.addColorStop(0.55, "rgba(151,255,180,0.15)");
-    field.addColorStop(1, "rgba(218,255,226,0.22)");
+    field.addColorStop(0, palette.shield[0]);
+    field.addColorStop(0.55, palette.shield[1]);
+    field.addColorStop(1, palette.shield[2]);
     ctx.fillStyle = field;
     ctx.beginPath();
     ctx.moveTo(-z * 0.78, z * 0.24);
@@ -2347,7 +2372,7 @@ function drawEnemy(e) {
     ctx.quadraticCurveTo(z * 0.72, z * 1.18, z * 0.78, z * 0.24);
     ctx.closePath();
     ctx.fill();
-    ctx.strokeStyle = blink > 0.45 ? "#d9ffe2" : "#9bffb5";
+    ctx.strokeStyle = blink > 0.45 ? palette.shield[4] : palette.shield[3];
     ctx.lineWidth = 1.6 + blink * 0.45;
     ctx.beginPath();
     ctx.moveTo(-z * 0.78, z * 0.24);
@@ -2362,7 +2387,7 @@ function drawEnemy(e) {
     ctx.shadowBlur = 0;
     ctx.fillStyle = "#1c1731";
     ctx.fillRect(-z, -z - 8, z * 2, 3);
-    ctx.fillStyle = e.type === "blue" ? "#39caff" : "#ff587d";
+    ctx.fillStyle = palette.hp;
     ctx.fillRect(-z, -z - 8, z * 2 * (e.hp / e.maxHp), 3);
   }
 
