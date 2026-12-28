@@ -1506,8 +1506,11 @@ function update(dt) {
         addExplosion(b.x, b.y, "#8feaff", 4);
         if (platform.cannonHp === 0) {
           platform.destroyed = true;
+          // Mantém a explosão original completa do canhão (clarão, bola de fogo e duração).
+          // Apenas a labareda/fumaça persistente depois da explosão foi removida do desenho.
+          addShipExplosion(cannon.x, cannon.y, "#ff9c48", 18);
+          shake = Math.max(shake, 1.2);
           // Fragmentos pequenos de metal ficam presos ao centro da plataforma.
-          // Não há labareda, fumaça nem partículas que se espalhem pela tela.
           platform.cannonDebris = Array.from({length:9}, (_, k) => ({
             x: (Math.random() - 0.5) * 23,
             y: (Math.random() - 0.5) * 12,
