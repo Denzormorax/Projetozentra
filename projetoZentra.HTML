@@ -760,24 +760,37 @@ function damageBossCannon(c,b){
 // Paletas exclusivas dos inimigos por fase. A fase 1 preserva integralmente as cores originais.
 function getEnemyPalette(phase, type) {
   const original = {
-    normal:"#ff4c65", fast:"#ff4bd8", heavy:"#ffcf36", blue:"#168dff", green:"#38d66b",
-    dark:"#171d43", wing:"#20294f", cockpitDark:"#171b3b", hp:"#ff587d",
+    colors:{normal:"#ff4c65",fast:"#ff4bd8",heavy:"#ffcf36",blue:"#168dff",green:"#38d66b"},
+    dark:"#171d43", wing:"#20294f", cockpit:"#171b3b", hp:"#ff587d",
     shield:["rgba(91,235,132,0.05)","rgba(151,255,180,0.15)","rgba(218,255,226,0.22)","#9dffb5","#d9ffe2"]
   };
-  if (phase === 1) return {color:original[type] || original.normal, dark:original.dark, wing:original.wing, cockpitDark:original.cockpitDark, hp:type==="blue"?"#39caff":original.hp, shield:original.shield};
+  // Fase 1 e fase 10 preservam integralmente a identidade original.
+  if (phase < 2 || phase > 9) {
+    return {color:original.colors[type] || original.colors.normal, dark:original.dark, wing:original.wing, cockpitDark:original.cockpit, hp:type==="blue"?"#39caff":original.hp, shield:original.shield};
+  }
 
+  // Cada classe mantém sua própria identidade dentro de TODAS as fases:
+  // normal, rápido, pesado, caçador azul e caçador verde nunca compartilham cor.
   const themes = {
-    2:{colors:{normal:"#287bb8",fast:"#83c9ee",heavy:"#17456c",blue:"#c0edff",green:"#397fa3"},dark:"#07182b",wing:"#102d49",cockpit:"#061629",hp:"#75cfff",shield:["rgba(55,153,211,0.06)","rgba(105,196,242,0.18)","rgba(202,239,255,0.24)","#63c9ff","#d8f5ff"]},
-    3:{colors:{normal:"#27a866",fast:"#91e8ae",heavy:"#14543b",blue:"#c0ffdc",green:"#438b61"},dark:"#071d17",wing:"#103d2b",cockpit:"#06170f",hp:"#64e6a0",shield:["rgba(53,176,111,0.06)","rgba(116,232,163,0.18)","rgba(211,255,226,0.24)","#65e6a0","#dcffe9"]},
-    4:{colors:{normal:"#c93649",fast:"#ff929b",heavy:"#742433",blue:"#ffc0c7",green:"#9c3546"},dark:"#210912",wing:"#4b1722",cockpit:"#19070d",hp:"#ff7180",shield:["rgba(204,55,76,0.06)","rgba(255,105,124,0.18)","rgba(255,215,220,0.24)","#ff6578","#ffe0e4"]},
-    5:{colors:{normal:"#78b8d7",fast:"#e5f7ff",heavy:"#426985",blue:"#c9efff",green:"#638fa8"},dark:"#0b1b2a",wing:"#29465e",cockpit:"#081522",hp:"#a8e4ff",shield:["rgba(105,183,220,0.06)","rgba(165,220,245,0.18)","rgba(231,249,255,0.25)","#a4e7ff","#effbff"]},
-    6:{colors:{normal:"#8050c7",fast:"#c5a0ff",heavy:"#39205f",blue:"#e0ceff",green:"#7652a0"},dark:"#160d27",wing:"#30204c",cockpit:"#10091d",hp:"#bd91ff",shield:["rgba(135,91,205,0.06)","rgba(188,151,255,0.18)","rgba(235,222,255,0.25)","#bd91ff","#f0e7ff"]},
-    7:{colors:{normal:"#168f91",fast:"#82dfd4",heavy:"#155257",blue:"#c1fff5",green:"#397d70"},dark:"#061d20",wing:"#103c40",cockpit:"#041719",hp:"#62d9ce",shield:["rgba(44,168,159,0.06)","rgba(112,225,211,0.18)","rgba(213,255,249,0.24)","#6ce5d7","#dcfffa"]},
-    8:{colors:{normal:"#b98225",fast:"#f4d27b",heavy:"#624014",blue:"#fff0b7",green:"#9b7838"},dark:"#211708",wing:"#493316",cockpit:"#180f05",hp:"#e9bd5b",shield:["rgba(195,145,48,0.06)","rgba(244,204,112,0.18)","rgba(255,244,207,0.25)","#f0c45e","#fff4d2"]},
-    9:{colors:{normal:"#b83c91",fast:"#f29bd3",heavy:"#592047",blue:"#ffd0ec",green:"#925078"},dark:"#210d1d",wing:"#4b1d40",cockpit:"#190a16",hp:"#ee83c6",shield:["rgba(190,72,151,0.06)","rgba(239,143,202,0.18)","rgba(255,224,244,0.25)","#ed83c5","#ffe7f5"]}
+    2:{colors:{normal:"#e84b62",fast:"#b66cff",heavy:"#f4bd36",blue:"#28bfff",green:"#45d88a"},dark:"#07182b",wing:"#183b59",cockpit:"#061629",hp:"#75cfff",shield:["rgba(55,153,211,0.06)","rgba(105,196,242,0.18)","rgba(202,239,255,0.24)","#63c9ff","#d8f5ff"]},
+    3:{colors:{normal:"#ff7850",fast:"#d34cff",heavy:"#f2d34b",blue:"#38aaff",green:"#35d58a"},dark:"#071d17",wing:"#174936",cockpit:"#06170f",hp:"#64e6a0",shield:["rgba(53,176,111,0.06)","rgba(116,232,163,0.18)","rgba(211,255,226,0.24)","#65e6a0","#dcffe9"]},
+    4:{colors:{normal:"#ff4657",fast:"#a65cff",heavy:"#ffb52e",blue:"#42c8ff",green:"#ff8a45"},dark:"#210912",wing:"#541c2b",cockpit:"#19070d",hp:"#ff7180",shield:["rgba(204,55,76,0.06)","rgba(255,105,124,0.18)","rgba(255,215,220,0.24)","#ff6578","#ffe0e4"]},
+    5:{colors:{normal:"#e85c83",fast:"#9d78ff",heavy:"#d9b64e",blue:"#42cfff",green:"#58d9a7"},dark:"#0b1b2a",wing:"#29465e",cockpit:"#081522",hp:"#a8e4ff",shield:["rgba(105,183,220,0.06)","rgba(165,220,245,0.18)","rgba(231,249,255,0.25)","#a4e7ff","#effbff"]},
+    6:{colors:{normal:"#f05bca",fast:"#8b62ff",heavy:"#f2bd55",blue:"#4bbdff",green:"#52dc91"},dark:"#160d27",wing:"#392653",cockpit:"#10091d",hp:"#bd91ff",shield:["rgba(135,91,205,0.06)","rgba(188,151,255,0.18)","rgba(235,222,255,0.25)","#bd91ff","#f0e7ff"]},
+    7:{colors:{normal:"#ff7955",fast:"#b56bff",heavy:"#e8d34b",blue:"#35baff",green:"#39d8c2"},dark:"#061d20",wing:"#17484a",cockpit:"#041719",hp:"#62d9ce",shield:["rgba(44,168,159,0.06)","rgba(112,225,211,0.18)","rgba(213,255,249,0.24)","#6ce5d7","#dcfffa"]},
+    8:{colors:{normal:"#e95c45",fast:"#a76cff",heavy:"#ffd34d",blue:"#39bfff",green:"#62d58a"},dark:"#211708",wing:"#59401d",cockpit:"#180f05",hp:"#e9bd5b",shield:["rgba(195,145,48,0.06)","rgba(244,204,112,0.18)","rgba(255,244,207,0.25)","#f0c45e","#fff4d2"]},
+    9:{colors:{normal:"#ed4f9c",fast:"#8b6bff",heavy:"#f4c45b",blue:"#48c9ff",green:"#51d6a0"},dark:"#210d1d",wing:"#55264a",cockpit:"#190a16",hp:"#ee83c6",shield:["rgba(190,72,151,0.06)","rgba(239,143,202,0.18)","rgba(255,224,244,0.25)","#ed83c5","#ffe7f5"]}
   };
-  const theme = themes[phase] || themes[2];
-  return {color:theme.colors[type] || theme.colors.normal, dark:theme.dark, wing:theme.wing, cockpitDark:theme.cockpit, hp:theme.hp, shield:theme.shield};
+  const theme = themes[phase];
+  const accents = {
+    normal:{dark:"#24101d",wing:"#633044",cockpit:"#190b19",hp:theme.colors.normal},
+    fast:{dark:"#1d1032",wing:"#51336f",cockpit:"#160c29",hp:theme.colors.fast},
+    heavy:{dark:"#30220b",wing:"#69501d",cockpit:"#211707",hp:theme.colors.heavy},
+    blue:{dark:"#071d35",wing:"#164d78",cockpit:"#06172b",hp:theme.colors.blue},
+    green:{dark:"#08251c",wing:"#18553d",cockpit:"#061b14",hp:theme.colors.green}
+  };
+  const style = accents[type] || accents.normal;
+  return {color:theme.colors[type] || theme.colors.normal, dark:style.dark, wing:style.wing, cockpitDark:style.cockpit, hp:style.hp, shield:theme.shield};
 }
 
 function spawnEnemy() {
