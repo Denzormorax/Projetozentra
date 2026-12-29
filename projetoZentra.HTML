@@ -395,7 +395,7 @@ let explosions = [];
 let powerUps = [];
 let platforms = [];
 let platformsSpawned = 0;
-let platformSpawnTimer = 3.5;
+let platformSpawnSlots = [];
 let powerUpDropPlan = new Map();
 let fireRateLevel = 0;
 const MAX_FIRE_RATE_LEVEL = 8;
@@ -489,6 +489,15 @@ function resetGame() {
   intermissionTimer = 0;
   victorySequence = false;
   victoryStage = 0;
+  // Quinze plataformas com canhão ocupam vagas reais dentro dos 150 inimigos.
+  // Elas são distribuídas pelas fases/ondas e não surgem como inimigos extras.
+  platformSpawnSlots = Array.from({length:TOTAL_ENEMIES}, (_, i) => i);
+  for (let i = platformSpawnSlots.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [platformSpawnSlots[i], platformSpawnSlots[j]] = [platformSpawnSlots[j], platformSpawnSlots[i]];
+  }
+  platformSpawnSlots = platformSpawnSlots.slice(0, 15).sort((a,b) => a-b);
+
   // As 15 primeiras naves serão sempre inimigos comuns.
   // Só depois delas os inimigos azuis podem entrar na sequência de aparição.
   specialSpawnSlots = Array.from({length:TOTAL_ENEMIES - 15}, (_, i) => i + 15);
@@ -530,7 +539,6 @@ function resetGame() {
   powerUps = [];
   platforms = [];
   platformsSpawned = 0;
-  platformSpawnTimer = 3.5 + Math.random() * 3.5;
   fireRateLevel = 0;
   boss = null;
   bossTriggered = false;
@@ -801,6 +809,17 @@ function spawnEnemy() {
   if (totalSpawned >= TOTAL_ENEMIES || intermissionTimer > 0) return;
 
   const spawnIndex = totalSpawned;
+  // A plataforma/canhão é uma das 150 vagas oficiais da fase.
+  // Se outra plataforma ainda estiver passando, aguardamos sem consumir a vaga.
+  if (platformSpawnSlots.includes(spawnIndex)) {
+    if (platforms.length > 0) return;
+    spawnPlatform(spawnIndex);
+    totalSpawned++;
+    platformsSpawned++;
+    updateHUD();
+    return;
+  }
+
   const greenSpecial = greenSpawnSlots.includes(spawnIndex);
   const special = specialSpawnSlots.includes(spawnIndex);
 
@@ -1025,8 +1044,8 @@ function addShipExplosion(x, y, color, shipSize = 20, cinematic = false) {
 }
 
 
-function spawnPlatform() {
-  if (platformsSpawned >= 15 || platforms.length > 0) return;
+function spawnPlatform(spawnIndex) {
+  if (platforms.length > 0) return;
   const width = Math.min(W * (0.40 + Math.random() * 0.12), 220);
   const height = Math.max(38, Math.min(56, H * 0.075));
   const margin = Math.min(18, W * 0.04);
@@ -1039,12 +1058,13 @@ function spawnPlatform() {
     cannonHp: hp,
     cannonMaxHp: hp,
     cannonDebris: [],
+    spawnIndex,
+    resolved: false,
     fireTimer: 0.55 + Math.random() * 0.45,
     fireInterval: 0.9 + Math.random() * 0.35,
     destroyed: false,
     phase: Math.random() * Math.PI * 2
   });
-  platformsSpawned++;
 }
 
 function platformCannonPosition(platform) {
@@ -1052,13 +1072,8 @@ function platformCannonPosition(platform) {
 }
 
 function updatePlatforms(dt) {
-  // Durante a presença da nave gigante, nenhuma plataforma nova aparece.
-  // As que já estavam na tela continuam descendo e só são removidas ao sair por baixo.
-  if (!boss && platforms.length === 0 && platformsSpawned < 15) {
-    platformSpawnTimer -= dt;
-    if (platformSpawnTimer <= 0) spawnPlatform();
-  }
-
+  // As plataformas agora são geradas pelo fluxo normal dos 150 inimigos.
+  // Continuam descendo mesmo depois que o canhão é destruído.
   for (let i = platforms.length - 1; i >= 0; i--) {
     const p = platforms[i];
     p.y += p.speed * dt;
@@ -1092,8 +1107,11 @@ function updatePlatforms(dt) {
 
     // A plataforma permanece inteira e indestrutível até sair pela parte inferior.
     if (p.y > H + p.height + 45) {
+      if (!p.resolved) {
+        p.resolved = true;
+        markEnemyResolved();
+      }
       platforms.splice(i, 1);
-      if (platformsSpawned < 15) platformSpawnTimer = 3.2 + Math.random() * 5.2;
     }
   }
 }
@@ -1549,6 +1567,11 @@ function update(dt) {
         addExplosion(b.x, b.y, "#8feaff", 4);
         if (platform.cannonHp === 0) {
           platform.destroyed = true;
+          // Destruir o canhão resolve esta vaga dos 150; a estrutura continua descendo.
+          if (!platform.resolved) {
+            platform.resolved = true;
+            markEnemyResolved();
+          }
           // Mantém a explosão original completa do canhão (clarão, bola de fogo e duração).
           // Apenas a labareda/fumaça persistente depois da explosão foi removida do desenho.
           addShipExplosion(cannon.x, cannon.y, "#ff9c48", 18);
@@ -1679,7 +1702,6 @@ function update(dt) {
   // Ao resolver o inimigo 150 (morto ou escapado), a nave assume o controle:
   // centraliza-se e faz um rasante para cima antes de mostrar a vitória.
   if (resolvedEnemies >= TOTAL_ENEMIES && enemies.length === 0 &&
-      platformsSpawned >= 15 && platforms.length === 0 &&
       !victorySequence && !gameOver) {
     startVictorySequence();
   }
