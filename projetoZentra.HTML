@@ -59,7 +59,7 @@ html, body {
   white-space: nowrap;
   word-break: keep-all;
   overflow-wrap: normal;
-  color: #42eaff;
+  color: #55eaff;
   font-size: 18px;
   margin-top: 4px;
 }
@@ -92,7 +92,7 @@ html, body {
 }
 #pause {
   pointer-events: auto;
-  border: 1px solid #42eaff;
+  border: 1px solid #52caff;
   border-radius: 12px;
   color: white;
   background: #10244ddd;
@@ -117,14 +117,14 @@ html, body {
   font-weight: 900;
   font-style: italic;
   letter-spacing: 2px;
-  color: #42eaff;
-  text-shadow: 0 0 12px #287bff, 0 0 35px #287bff;
+  color: #6ceaff;
+  text-shadow: 0 0 12px #00aaff, 0 0 35px #0066ff;
   margin-bottom: 12px;
 }
 #message p {
   max-width: 320px;
   line-height: 1.6;
-  color: #42eaff;
+  color: #d4e7ff;
   font-size: 14px;
 }
 #start {
@@ -133,7 +133,7 @@ html, body {
   border-radius: 30px;
   padding: 15px 36px;
   color: #001020;
-  background: linear-gradient(90deg,#42eaff,#287bff);
+  background: linear-gradient(90deg,#5af3ff,#4b9dff);
   font-size: 16px;
   font-weight: 900;
   letter-spacing: 2px;
@@ -145,22 +145,22 @@ html, body {
 #mainMenu {
   position:fixed; inset:0; z-index:8; overflow:hidden;
   display:flex; flex-direction:column; align-items:center;
-  color:#42eaff; pointer-events:none;
+  color:#eaf8ff; pointer-events:none;
   padding: max(22px, env(safe-area-inset-top)) 18px max(18px, env(safe-area-inset-bottom));
   background:linear-gradient(180deg,rgba(2,7,22,.38),rgba(2,8,24,.08) 48%,rgba(1,5,17,.62));
 }
 #mainMenu .brand {
   margin-top:2px; font-size:clamp(27px,7vw,42px); line-height:1;
   font-weight:1000; letter-spacing:clamp(5px,1.5vw,10px);
-  color:#42eaff; text-shadow:0 0 9px #42eaff,0 0 27px #287bff,0 0 48px #287bff;
+  color:#e7fbff; text-shadow:0 0 9px #42cfff,0 0 27px #087dff,0 0 48px #164cff;
 }
 #mainMenu .subtitle {
   margin-top:8px; font-size:9px; letter-spacing:4px;
-  color:#42eaff; text-shadow:0 0 10px #287bff;
+  color:#8cbbe9; text-shadow:0 0 10px #178bff;
 }
 #mainMenu .ship-caption {
   position:absolute; top:18%; left:50%; transform:translateX(-50%);
-  font-size:9px; letter-spacing:3px; color:#42eaff; opacity:.78;
+  font-size:9px; letter-spacing:3px; color:#8bbde8; opacity:.78;
   white-space:nowrap;
 }
 #mainMenu .loadout {
@@ -170,11 +170,11 @@ html, body {
 }
 #mainMenu .plus-slot {
   pointer-events:auto; width:clamp(48px,13vw,62px); aspect-ratio:1;
-  border-radius:50%; border:1.5px solid #42eaff;
-  color:#42eaff; font-size:34px; font-weight:300; line-height:1;
+  border-radius:50%; border:1.5px solid #62dfff;
+  color:#d9faff; font-size:34px; font-weight:300; line-height:1;
   background:radial-gradient(circle at 35% 28%,#245b83dd,#071a35ee 72%);
   box-shadow:0 0 10px #12bfff99,inset 0 0 13px #1a9fff66;
-  text-shadow:0 0 12px #42eaff;
+  text-shadow:0 0 12px #5deaff;
 }
 #mainMenu .bottom-actions {
   pointer-events:auto; position:absolute; left:0; right:0; bottom:max(22px,env(safe-area-inset-bottom));
@@ -185,39 +185,39 @@ html, body {
 #mainMenu #start {
   grid-column:2; justify-self:center; width:min(100%,190px);
   min-height:58px; margin:0; padding:14px 18px;
-  border:1px solid #42eaff; border-radius:17px;
-  color:#42eaff; font-size:clamp(15px,4vw,19px); font-weight:1000;
+  border:1px solid #a5f4ff; border-radius:17px;
+  color:#f4fdff; font-size:clamp(15px,4vw,19px); font-weight:1000;
   letter-spacing:2px;
-  background:linear-gradient(180deg,#42eaff 0%,#287bff 55%,#287bff 100%);
-  box-shadow:0 0 10px #42eaff,0 0 25px #087effbb,inset 0 1px 8px #eaffff99;
-  text-shadow:0 1px 4px #287bff;
+  background:linear-gradient(180deg,#36cfff 0%,#0876e9 55%,#073b9f 100%);
+  box-shadow:0 0 10px #2bdcff,0 0 25px #087effbb,inset 0 1px 8px #eaffff99;
+  text-shadow:0 1px 4px #00336b;
 }
 #mainMenu #shopButton {
   grid-column:3; justify-self:end; width:min(100%,128px); min-height:50px;
-  border:1px solid #287bff; border-radius:15px; padding:12px 15px;
-  color:#42eaff; font-size:14px; font-weight:900; letter-spacing:1.5px;
+  border:1px solid #6c9fc9; border-radius:15px; padding:12px 15px;
+  color:#d8edff; font-size:14px; font-weight:900; letter-spacing:1.5px;
   background:linear-gradient(180deg,#1b3558ee,#09172eee);
   box-shadow:0 0 13px #167bba55,inset 0 1px 5px #b5e8ff33;
 }
 #mainMenu .menu-footnote {
   position:absolute; bottom: max(84px, calc(env(safe-area-inset-bottom) + 78px));
-  color:#287bff; font-size:8px; letter-spacing:2px; opacity:.65;
+  color:#7296b8; font-size:8px; letter-spacing:2px; opacity:.65;
 }
 #mainMenu .menu-toast {
   position:absolute; bottom: max(145px, calc(env(safe-area-inset-bottom) + 140px));
   padding:9px 16px; border:1px solid #50cfff88; border-radius:20px;
-  color:#42eaff; background:#06152beF; font-size:11px; letter-spacing:1px;
+  color:#dffaff; background:#06152beF; font-size:11px; letter-spacing:1px;
   opacity:0; transform:translateY(5px); transition:opacity .2s,transform .2s;
 }
 #mainMenu .menu-toast.show { opacity:1; transform:translateY(0); }
 /* Neon vivo do hangar: animação por opacidade e traços, sem filtros pesados. */
 @keyframes zentraNeonPulse {
-  0%,100% { text-shadow:0 0 9px #42eaff,0 0 24px #42eaff,0 0 42px #287bff; }
-  50% { text-shadow:0 0 13px #42eaff,0 0 32px #42eaff,0 0 56px #9b35ff; }
+  0%,100% { text-shadow:0 0 9px #8ffaff,0 0 24px #00bfff,0 0 42px #285dff; }
+  50% { text-shadow:0 0 13px #ffffff,0 0 32px #19e5ff,0 0 56px #8b4dff; }
 }
 @keyframes zentraButtonNeon {
-  0%,100% { box-shadow:0 0 12px #42eaff,0 0 27px #087effcc,inset 0 1px 9px #eaffffbb; }
-  50% { box-shadow:0 0 18px #42eaff,0 0 34px #42eaff,0 0 46px #9b35ff,inset 0 1px 12px #ffffffdd; }
+  0%,100% { box-shadow:0 0 12px #32eaff,0 0 27px #087effcc,inset 0 1px 9px #eaffffbb; }
+  50% { box-shadow:0 0 18px #c4ffff,0 0 34px #00bfff,0 0 46px #754dff,inset 0 1px 12px #ffffffdd; }
 }
 /* Identidade visual mais sóbria: brilho reservado aos pequenos indicadores. */
 #mainMenu .brand { text-shadow:0 1px 8px #071522; }
@@ -238,52 +238,52 @@ html, body {
 
 /* HANGAR ZENTRA — layout de doca espacial com módulos laterais */
 #mainMenu{background:linear-gradient(180deg,rgba(2,7,22,.08),rgba(2,8,24,.02) 48%,rgba(1,5,17,.30));padding: max(12px,env(safe-area-inset-top)) 12px max(12px,env(safe-area-inset-bottom));}
-#mainMenu .brand{position:absolute;top:max(13px,env(safe-area-inset-top));left:50%;transform:translateX(-50%);font-size:clamp(22px,5.5vw,32px);letter-spacing:5px;color:#42eaff;text-shadow:0 0 8px #42eaff,0 0 22px #287bff;}
-#mainMenu .subtitle{position:absolute;top:max(48px,calc(env(safe-area-inset-top) + 43px));left:50%;transform:translateX(-50%);margin:0;font-size:8px;letter-spacing:3px;color:#42eaff;white-space:nowrap;}
-#mainMenu .ship-caption{top:15%;font-size:8px;letter-spacing:2px;color:#42eaff;text-shadow:0 0 8px #287bff;}
+#mainMenu .brand{position:absolute;top:max(13px,env(safe-area-inset-top));left:50%;transform:translateX(-50%);font-size:clamp(22px,5.5vw,32px);letter-spacing:5px;color:#eafcff;text-shadow:0 0 8px #1bdcff,0 0 22px #087dff;}
+#mainMenu .subtitle{position:absolute;top:max(48px,calc(env(safe-area-inset-top) + 43px));left:50%;transform:translateX(-50%);margin:0;font-size:8px;letter-spacing:3px;color:#8ddfff;white-space:nowrap;}
+#mainMenu .ship-caption{top:15%;font-size:8px;letter-spacing:2px;color:#b9eaff;text-shadow:0 0 8px #009dff;}
 #mainMenu .loadout{top:43%;left:0;right:0;transform:translateY(-50%);padding:0 3.5vw;align-items:center;}
-#mainMenu .plus-slot{width:clamp(76px,24vw,112px);height:clamp(112px,29vw,148px);aspect-ratio:auto;border-radius:17px 17px 23px 23px;border:1px solid #42eaff;color:#42eaff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;position:relative;overflow:hidden;background:linear-gradient(155deg,rgba(17,63,105,.96),rgba(5,17,43,.98) 65%,rgba(9,35,75,.98));box-shadow:0 0 0 3px rgba(28,143,226,.15),0 0 18px rgba(0,174,255,.38),inset 0 0 20px rgba(25,173,255,.18);text-shadow:0 0 8px #42eaff;}
+#mainMenu .plus-slot{width:clamp(76px,24vw,112px);height:clamp(112px,29vw,148px);aspect-ratio:auto;border-radius:17px 17px 23px 23px;border:1px solid #55dfff;color:#e8fbff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;position:relative;overflow:hidden;background:linear-gradient(155deg,rgba(17,63,105,.96),rgba(5,17,43,.98) 65%,rgba(9,35,75,.98));box-shadow:0 0 0 3px rgba(28,143,226,.15),0 0 18px rgba(0,174,255,.38),inset 0 0 20px rgba(25,173,255,.18);text-shadow:0 0 8px #4adfff;}
 #mainMenu .plus-slot:before{content:"";position:absolute;inset:6px;border:1px solid rgba(111,218,255,.32);border-radius:12px 12px 18px 18px;pointer-events:none;}
-#mainMenu .plus-slot:after{content:"";position:absolute;left:15%;right:15%;top:12px;height:2px;background:linear-gradient(90deg,transparent,#42eaff,transparent);box-shadow:0 0 9px #42eaff;animation:slotScan 3s ease-in-out infinite;}
-#mainMenu .slot-core{width:clamp(38px,11vw,54px);height:clamp(38px,11vw,54px);display:grid;place-items:center;border-radius:50%;font-size:27px;color:#42eaff;border:1px solid #42eaff;background:radial-gradient(circle,#42eaff 0%,#287bff 48%,#287bff 75%);box-shadow:0 0 17px #00bfff88,inset 0 0 12px #bafaff55;}
-#mainMenu .plus-slot small{font-size:8px;letter-spacing:1.8px;color:#42eaff;}
-#mainMenu .plus-slot b{font-size:8px;letter-spacing:1px;color:#42eaff;}
+#mainMenu .plus-slot:after{content:"";position:absolute;left:15%;right:15%;top:12px;height:2px;background:linear-gradient(90deg,transparent,#a8f6ff,transparent);box-shadow:0 0 9px #2bdcff;animation:slotScan 3s ease-in-out infinite;}
+#mainMenu .slot-core{width:clamp(38px,11vw,54px);height:clamp(38px,11vw,54px);display:grid;place-items:center;border-radius:50%;font-size:27px;color:#bdf8ff;border:1px solid #7deaff;background:radial-gradient(circle,#3abce8 0%,#124c87 48%,#071a3c 75%);box-shadow:0 0 17px #00bfff88,inset 0 0 12px #bafaff55;}
+#mainMenu .plus-slot small{font-size:8px;letter-spacing:1.8px;color:#b5eaff;}
+#mainMenu .plus-slot b{font-size:8px;letter-spacing:1px;color:#68cfff;}
 #mainMenu .bottom-actions{left:0;right:0;bottom:max(17px,env(safe-area-inset-bottom));grid-template-columns:1fr 1.5fr 1fr;padding:0 4vw;gap:9px;}
-#mainMenu #start{grid-column:2;width:100%;max-width:210px;min-height:56px;border-radius:13px;letter-spacing:2px;background:linear-gradient(180deg,#42eaff 0%,#287bff 48%,#287bff 100%);}
-#mainMenu #shopButton{grid-column:1;grid-row:1;justify-self:stretch;width:100%;min-height:45px;padding:8px 5px;font-size:10px;letter-spacing:1px;border-color:#287bff;background:linear-gradient(180deg,#153c66ee,#07162eee);}
+#mainMenu #start{grid-column:2;width:100%;max-width:210px;min-height:56px;border-radius:13px;letter-spacing:2px;background:linear-gradient(180deg,#5ceaff 0%,#087eea 48%,#092d83 100%);}
+#mainMenu #shopButton{grid-column:1;grid-row:1;justify-self:stretch;width:100%;min-height:45px;padding:8px 5px;font-size:10px;letter-spacing:1px;border-color:#3b9bd3;background:linear-gradient(180deg,#153c66ee,#07162eee);}
 #mainMenu .menu-footnote{bottom:max(83px,calc(env(safe-area-inset-bottom) + 76px));font-size:7px;}
 #mainMenu .menu-toast{bottom:max(128px,calc(env(safe-area-inset-bottom) + 120px));}
 @keyframes slotScan{0%,100%{opacity:.35;transform:translateY(0)}50%{opacity:1;transform:translateY(4px)}}
 @media(max-height:520px){#mainMenu .loadout{top:47%;}#mainMenu .plus-slot{height:clamp(82px,23vh,112px);}#mainMenu .ship-caption{top:18%;}#mainMenu .bottom-actions{bottom:9px;}#mainMenu .menu-footnote{display:none;}}
 
 
-#levelMap{position:fixed;inset:0;z-index:12;display:none;flex-direction:column;color:#42eaff;overflow:hidden;background-color:#020611;background-image:radial-gradient(1.5px 1.5px at 8% 14%,#42eaff 99%,transparent),radial-gradient(1px 1px at 22% 38%,#42eaff 99%,transparent),radial-gradient(1.5px 1.5px at 37% 9%,#fff 99%,transparent),radial-gradient(1px 1px at 54% 27%,#42eaff 99%,transparent),radial-gradient(1.5px 1.5px at 71% 16%,#42eaff 99%,transparent),radial-gradient(1px 1px at 89% 34%,#42eaff 99%,transparent),radial-gradient(1px 1px at 14% 69%,#42eaff 99%,transparent),radial-gradient(1.5px 1.5px at 32% 86%,#fff 99%,transparent),radial-gradient(1px 1px at 63% 74%,#42eaff 99%,transparent),radial-gradient(1.5px 1.5px at 84% 91%,#42eaff 99%,transparent),radial-gradient(1px 1px at 96% 58%,#42eaff 99%,transparent);background-size:100% 100%;background-repeat:no-repeat}
+#levelMap{position:fixed;inset:0;z-index:12;display:none;flex-direction:column;color:#eaf8ff;overflow:hidden;background-color:#020611;background-image:radial-gradient(1.5px 1.5px at 8% 14%,#dff8ff 99%,transparent),radial-gradient(1px 1px at 22% 38%,#8fdcff 99%,transparent),radial-gradient(1.5px 1.5px at 37% 9%,#fff 99%,transparent),radial-gradient(1px 1px at 54% 27%,#b9eaff 99%,transparent),radial-gradient(1.5px 1.5px at 71% 16%,#eafaff 99%,transparent),radial-gradient(1px 1px at 89% 34%,#9bdcff 99%,transparent),radial-gradient(1px 1px at 14% 69%,#bdeaff 99%,transparent),radial-gradient(1.5px 1.5px at 32% 86%,#fff 99%,transparent),radial-gradient(1px 1px at 63% 74%,#9bdcff 99%,transparent),radial-gradient(1.5px 1.5px at 84% 91%,#eafaff 99%,transparent),radial-gradient(1px 1px at 96% 58%,#bdeaff 99%,transparent);background-size:100% 100%;background-repeat:no-repeat}
 #levelMap .mapTop{z-index:2;flex:0 0 auto;text-align:center;padding:max(18px,env(safe-area-inset-top)) 16px 12px;background:#030916}
-#levelMap .mapTitle{font-size:clamp(23px,6vw,34px);font-weight:1000;letter-spacing:3px;color:#42eaff;text-shadow:0 0 10px #42eaff,0 0 26px #287bff}
-#levelMap .mapSub{margin-top:5px;color:#42eaff;font-size:9px;letter-spacing:3px}
+#levelMap .mapTitle{font-size:clamp(23px,6vw,34px);font-weight:1000;letter-spacing:3px;color:#dffaff;text-shadow:0 0 10px #36cfff,0 0 26px #126dff}
+#levelMap .mapSub{margin-top:5px;color:#8bbde8;font-size:9px;letter-spacing:3px}
 #levelMap .mapScroll{position:relative;flex:1 1 auto;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:none;padding:24px 18px 30px}
 #levelMap .mapScroll::-webkit-scrollbar{display:none}
 #levelMap .mapTrack{position:relative;min-height:100%;display:flex;flex-direction:column;align-items:center;justify-content:space-between;gap:25px;padding:16px 0}
 #levelMap .mapTrack:before{content:"";position:absolute;top:35px;bottom:35px;left:50%;width:3px;transform:translateX(-50%);background:linear-gradient(180deg,#8d56ff22,#3acfffaa,#45bfff22);box-shadow:0 0 12px #258cff77;border-radius:4px}
-#levelMap .phaseNode{position:relative;z-index:1;width:min(78%,285px);min-height:65px;display:flex;align-items:center;gap:13px;padding:9px 16px;border-radius:18px;border:1px solid #4c719d88;color:#42eaff;background:linear-gradient(135deg,#10213bef,#071326f2);box-shadow:0 5px 18px #0008;text-align:left}
+#levelMap .phaseNode{position:relative;z-index:1;width:min(78%,285px);min-height:65px;display:flex;align-items:center;gap:13px;padding:9px 16px;border-radius:18px;border:1px solid #4c719d88;color:#d8eaff;background:linear-gradient(135deg,#10213bef,#071326f2);box-shadow:0 5px 18px #0008;text-align:left}
 #levelMap .phaseNode:nth-child(odd){transform:translateX(-13%)}
 #levelMap .phaseNode:nth-child(even){transform:translateX(13%)}
-#levelMap .phaseNode .planet{flex:0 0 43px;width:43px;height:43px;border-radius:50%;display:grid;place-items:center;font-size:20px;font-weight:1000;color:#42eaff;border:2px solid #42eaff;background:radial-gradient(circle at 32% 28%,#42eaff,#287bff 48%,#07152d 78%);box-shadow:0 0 12px #19bfff88,inset -5px -6px 10px #020817}
+#levelMap .phaseNode .planet{flex:0 0 43px;width:43px;height:43px;border-radius:50%;display:grid;place-items:center;font-size:20px;font-weight:1000;color:#e8fbff;border:2px solid #65dfff;background:radial-gradient(circle at 32% 28%,#70eaff,#1766a8 48%,#07152d 78%);box-shadow:0 0 12px #19bfff88,inset -5px -6px 10px #020817}
 #levelMap .phaseNode .phaseText{display:flex;flex-direction:column;gap:4px}
 #levelMap .phaseNode strong{font-size:14px;letter-spacing:1px}
-#levelMap .phaseNode small{color:#42eaff;font-size:9px;letter-spacing:1px}
+#levelMap .phaseNode small{color:#83a8ca;font-size:9px;letter-spacing:1px}
 #levelMap .phaseNode.locked{opacity:.55;filter:saturate(.35);border-color:#52617666}
-#levelMap .phaseNode.locked .planet{color:#42eaff;border-color:#287bff;background:radial-gradient(circle at 30% 25%,#287bff,#287bff 70%);box-shadow:none}
-#levelMap .phaseNode.unlocked{border-color:#42eaff;box-shadow:0 0 16px #087eff66,inset 0 0 14px #1b9fff22}
-#levelMap .phaseNode.selected{border-color:#42eaff;box-shadow:0 0 12px #42eaff,0 0 30px #087effaa,inset 0 0 16px #36dfff33}
-#levelMap .phaseNode.bossNode .planet{border-color:#9b35ff;background:radial-gradient(circle at 32% 25%,#9b35ff,#9b35ff 52%,#15102f 82%);box-shadow:0 0 14px #986cff99}
+#levelMap .phaseNode.locked .planet{color:#9aa9bb;border-color:#68778c;background:radial-gradient(circle at 30% 25%,#65758b,#202c40 70%);box-shadow:none}
+#levelMap .phaseNode.unlocked{border-color:#43d9ff;box-shadow:0 0 16px #087eff66,inset 0 0 14px #1b9fff22}
+#levelMap .phaseNode.selected{border-color:#b9f8ff;box-shadow:0 0 12px #48eaff,0 0 30px #087effaa,inset 0 0 16px #36dfff33}
+#levelMap .phaseNode.bossNode .planet{border-color:#c2a0ff;background:radial-gradient(circle at 32% 25%,#c7b1ff,#59449b 52%,#15102f 82%);box-shadow:0 0 14px #986cff99}
 #levelMap .mapBottom{z-index:2;flex:0 0 auto;display:flex;gap:12px;padding:12px 18px max(16px,env(safe-area-inset-bottom));background:#030916}
 #levelMap .mapBottom button{min-height:48px;border-radius:14px;font-weight:900;letter-spacing:1px}
-#mapBack{flex:1;border:1px solid #287bff;color:#42eaff;background:#102039ee}
-#mapPlay{flex:1.35;border:1px solid #42eaff;color:#fff;background:linear-gradient(180deg,#42eaff,#287bff 60%,#287bff);box-shadow:0 0 16px #087eff99}
+#mapBack{flex:1;border:1px solid #6686a8;color:#d5eaff;background:#102039ee}
+#mapPlay{flex:1.35;border:1px solid #a5f4ff;color:#fff;background:linear-gradient(180deg,#36cfff,#0876e9 60%,#073b9f);box-shadow:0 0 16px #087eff99}
 #mapPlay:disabled{opacity:.38;filter:grayscale(1);box-shadow:none}
 
-/* Zentra: identidade neon roxo, rosa, azul e azul-claro */
+/* Zentra: disparo de compilação após ajuste visual do mapa */
 </style>
 </head>
 <body>
@@ -491,12 +491,12 @@ function resetGame() {
   victoryStage = 0;
   // Quinze plataformas com canhão ocupam vagas reais dentro dos 150 inimigos.
   // Elas são distribuídas pelas fases/ondas e não surgem como inimigos extras.
-  platformSpawnSlots = [];
+  platformSpawnSlots = Array.from({length:TOTAL_ENEMIES}, (_, i) => i);
   for (let i = platformSpawnSlots.length - 1; i > 0; i--) {
     const j = Math.floor(Math.random() * (i + 1));
     [platformSpawnSlots[i], platformSpawnSlots[j]] = [platformSpawnSlots[j], platformSpawnSlots[i]];
   }
-  platformSpawnSlots = [];
+  platformSpawnSlots = platformSpawnSlots.slice(0, 15).sort((a,b) => a-b);
 
   // As 15 primeiras naves serão sempre inimigos comuns.
   // Só depois delas os inimigos azuis podem entrar na sequência de aparição.
@@ -770,19 +770,39 @@ function damageBossCannon(c,b){
   }
 }
 // Paletas exclusivas dos inimigos por fase. A fase 1 preserva integralmente as cores originais.
-// Paleta oficial ZENTRA: somente roxo, rosa, azul e azul-claro neon.
 function getEnemyPalette(phase, type) {
-  const neon = [
-    {color:"#9b35ff",dark:"#241044",wing:"#5420a0",cockpit:"#160b2b",hp:"#bd8aff"},
-    {color:"#ff35c8",dark:"#35102e",wing:"#94156d",cockpit:"#21091d",hp:"#ff8cde"},
-    {color:"#287bff",dark:"#0b1d48",wing:"#174aab",cockpit:"#07142f",hp:"#83b5ff"},
-    {color:"#42eaff",dark:"#0a3446",wing:"#126b83",cockpit:"#061d2a",hp:"#a7f7ff"}
-  ];
-  const index = ({normal:0,fast:1,heavy:2,blue:3,green:0})[type] ?? 0;
-  const shift = Math.max(0,Math.min(9,phase-1));
-  const style = neon[(index + shift) % neon.length];
-  const shield = ["rgba(66,234,255,0.08)","rgba(155,53,255,0.18)","rgba(255,53,200,0.24)","#42eaff","#ff8cde"];
-  return {color:style.color,dark:style.dark,wing:style.wing,cockpitDark:style.cockpit,hp:style.hp,shield};
+  const original = {
+    colors:{normal:"#ff4c65",fast:"#ff4bd8",heavy:"#ffcf36",blue:"#168dff",green:"#38d66b"},
+    dark:"#171d43", wing:"#20294f", cockpit:"#171b3b", hp:"#ff587d",
+    shield:["rgba(91,235,132,0.05)","rgba(151,255,180,0.15)","rgba(218,255,226,0.22)","#9dffb5","#d9ffe2"]
+  };
+  // Fase 1 e fase 10 preservam integralmente a identidade original.
+  if (phase < 2 || phase > 9) {
+    return {color:original.colors[type] || original.colors.normal, dark:original.dark, wing:original.wing, cockpitDark:original.cockpit, hp:type==="blue"?"#39caff":original.hp, shield:original.shield};
+  }
+
+  // Cada classe mantém sua própria identidade dentro de TODAS as fases:
+  // normal, rápido, pesado, caçador azul e caçador verde nunca compartilham cor.
+  const themes = {
+    2:{colors:{normal:"#e84b62",fast:"#b66cff",heavy:"#f4bd36",blue:"#28bfff",green:"#45d88a"},dark:"#07182b",wing:"#183b59",cockpit:"#061629",hp:"#75cfff",shield:["rgba(55,153,211,0.06)","rgba(105,196,242,0.18)","rgba(202,239,255,0.24)","#63c9ff","#d8f5ff"]},
+    3:{colors:{normal:"#ff7850",fast:"#d34cff",heavy:"#f2d34b",blue:"#38aaff",green:"#35d58a"},dark:"#071d17",wing:"#174936",cockpit:"#06170f",hp:"#64e6a0",shield:["rgba(53,176,111,0.06)","rgba(116,232,163,0.18)","rgba(211,255,226,0.24)","#65e6a0","#dcffe9"]},
+    4:{colors:{normal:"#ff4657",fast:"#a65cff",heavy:"#ffb52e",blue:"#42c8ff",green:"#ff8a45"},dark:"#210912",wing:"#541c2b",cockpit:"#19070d",hp:"#ff7180",shield:["rgba(204,55,76,0.06)","rgba(255,105,124,0.18)","rgba(255,215,220,0.24)","#ff6578","#ffe0e4"]},
+    5:{colors:{normal:"#e85c83",fast:"#9d78ff",heavy:"#d9b64e",blue:"#42cfff",green:"#58d9a7"},dark:"#0b1b2a",wing:"#29465e",cockpit:"#081522",hp:"#a8e4ff",shield:["rgba(105,183,220,0.06)","rgba(165,220,245,0.18)","rgba(231,249,255,0.25)","#a4e7ff","#effbff"]},
+    6:{colors:{normal:"#f05bca",fast:"#8b62ff",heavy:"#f2bd55",blue:"#4bbdff",green:"#52dc91"},dark:"#160d27",wing:"#392653",cockpit:"#10091d",hp:"#bd91ff",shield:["rgba(135,91,205,0.06)","rgba(188,151,255,0.18)","rgba(235,222,255,0.25)","#bd91ff","#f0e7ff"]},
+    7:{colors:{normal:"#ff7955",fast:"#b56bff",heavy:"#e8d34b",blue:"#35baff",green:"#39d8c2"},dark:"#061d20",wing:"#17484a",cockpit:"#041719",hp:"#62d9ce",shield:["rgba(44,168,159,0.06)","rgba(112,225,211,0.18)","rgba(213,255,249,0.24)","#6ce5d7","#dcfffa"]},
+    8:{colors:{normal:"#e95c45",fast:"#a76cff",heavy:"#ffd34d",blue:"#39bfff",green:"#62d58a"},dark:"#211708",wing:"#59401d",cockpit:"#180f05",hp:"#e9bd5b",shield:["rgba(195,145,48,0.06)","rgba(244,204,112,0.18)","rgba(255,244,207,0.25)","#f0c45e","#fff4d2"]},
+    9:{colors:{normal:"#ed4f9c",fast:"#8b6bff",heavy:"#f4c45b",blue:"#48c9ff",green:"#51d6a0"},dark:"#210d1d",wing:"#55264a",cockpit:"#190a16",hp:"#ee83c6",shield:["rgba(190,72,151,0.06)","rgba(239,143,202,0.18)","rgba(255,224,244,0.25)","#ed83c5","#ffe7f5"]}
+  };
+  const theme = themes[phase];
+  const accents = {
+    normal:{dark:"#24101d",wing:"#633044",cockpit:"#190b19",hp:theme.colors.normal},
+    fast:{dark:"#1d1032",wing:"#51336f",cockpit:"#160c29",hp:theme.colors.fast},
+    heavy:{dark:"#30220b",wing:"#69501d",cockpit:"#211707",hp:theme.colors.heavy},
+    blue:{dark:"#071d35",wing:"#164d78",cockpit:"#06172b",hp:theme.colors.blue},
+    green:{dark:"#08251c",wing:"#18553d",cockpit:"#061b14",hp:theme.colors.green}
+  };
+  const style = accents[type] || accents.normal;
+  return {color:theme.colors[type] || theme.colors.normal, dark:style.dark, wing:style.wing, cockpitDark:style.cockpit, hp:style.hp, shield:theme.shield};
 }
 
 function spawnEnemy() {
@@ -1838,10 +1858,15 @@ function drawBackground() {
   if (selectedPhase > 1) {
     drawPhaseBackdrop();
     const themeStars=[
-      ["155,53,255","255,53,200","40,123,255","66,234,255"],
-      ["66,234,255","155,53,255","255,53,200","40,123,255"],
-      ["40,123,255","66,234,255","155,53,255","255,53,200"],
-      ["255,53,200","155,53,255","66,234,255","40,123,255"]
+      ["255,105,160","255,190,120","185,145,255","120,205,255","255,225,190"],
+      ["125,210,255","255,190,125","190,170,255","180,240,230","255,230,190"],
+      ["105,235,255","140,185,255","255,220,145","205,155,255","210,250,245"],
+      ["215,145,255","140,230,255","255,145,205","185,255,220","255,220,170"],
+      ["120,235,245","255,195,125","155,195,255","225,160,255","210,245,220"],
+      ["130,195,255","195,155,255","255,205,130","120,235,235","255,160,190"],
+      ["235,145,255","120,220,255","255,150,205","255,215,145","175,190,255"],
+      ["255,195,115","255,125,105","215,155,255","135,210,255","255,230,175"],
+      ["130,205,255","195,155,255","120,245,220","255,155,210","255,220,150"]
     ];
     const palette=themeStars[Math.max(0,Math.min(8,selectedPhase-2))];
     // Estrelas nítidas: núcleo branco, quatro pontas e brilho colorido discreto.
@@ -2030,12 +2055,12 @@ function drawPlayer() {
 
   // Asas laterais
   const wing = ctx.createLinearGradient(-25,0,25,0);
-  wing.addColorStop(0,"#287bff");
-  wing.addColorStop(.5,"#42eaff");
-  wing.addColorStop(1,"#287bff");
+  wing.addColorStop(0,"#263baf");
+  wing.addColorStop(.5,"#9afaff");
+  wing.addColorStop(1,"#3347c9");
 
   ctx.fillStyle = wing;
-  ctx.strokeStyle = "#42eaff";
+  ctx.strokeStyle = "#c4ffff";
   ctx.lineWidth = 1.5;
 
   // Asas fazem a curva em rolagem: o corpo central permanece alinhado.
@@ -2075,7 +2100,7 @@ function drawPlayer() {
     ctx.moveTo(20.8, 14.1);
     ctx.lineTo(22.7, 15.2);
     ctx.stroke();
-    ctx.fillStyle = "#287bff";
+    ctx.fillStyle = "#101a38";
     for (const rivet of [[11,11],[18.5,15 - wingBank * 0.72],[23,11.8 - wingBank * 0.9]]) {
       ctx.beginPath();
       ctx.arc(rivet[0], rivet[1], 0.85, 0, Math.PI * 2);
@@ -2092,8 +2117,8 @@ function drawPlayer() {
     ctx.translate(side * 23, 10 - side * wingBank * 0.82);
     ctx.rotate(-side * player.tilt * 0.34);
     ctx.scale(side, 1);
-    ctx.fillStyle = "#287bff";
-    ctx.strokeStyle = "#42eaff";
+    ctx.fillStyle = "#172d68";
+    ctx.strokeStyle = "#bafaff";
     ctx.lineWidth = 1.1;
     ctx.beginPath();
     ctx.moveTo(0, -9);
@@ -2104,22 +2129,22 @@ function drawPlayer() {
     ctx.closePath();
     ctx.fill();
     ctx.stroke();
-    ctx.fillStyle = "#42eaff";
+    ctx.fillStyle = "#d9ffff";
     ctx.fillRect(-0.7, -8, 1.4, 5);
-    ctx.fillStyle = "#42eaff";
+    ctx.fillStyle = "#55eaff";
     ctx.fillRect(-1.2, 1, 2.4, 4);
     ctx.restore();
   }
 
   // Corpo central
   const body = ctx.createLinearGradient(-12,0,12,0);
-  body.addColorStop(0,"#287bff");
-  body.addColorStop(.3,"#42eaff");
-  body.addColorStop(.55,"#42eaff");
-  body.addColorStop(1,"#287bff");
+  body.addColorStop(0,"#2550a9");
+  body.addColorStop(.3,"#b6faff");
+  body.addColorStop(.55,"#ffffff");
+  body.addColorStop(1,"#3a55c4");
 
   ctx.fillStyle = body;
-  ctx.strokeStyle = "#42eaff";
+  ctx.strokeStyle = "#eaffff";
   ctx.lineWidth = 1.5;
 
   ctx.beginPath();
@@ -2135,9 +2160,9 @@ function drawPlayer() {
 
   // Cabine de vidro
   const glass = ctx.createLinearGradient(-7,-27,7,-5);
-  glass.addColorStop(0,"#42eaff");
-  glass.addColorStop(.25,"#42eaff");
-  glass.addColorStop(1,"#287bff");
+  glass.addColorStop(0,"#ffffff");
+  glass.addColorStop(.25,"#8cffff");
+  glass.addColorStop(1,"#1165bd");
 
   ctx.fillStyle = glass;
   ctx.beginPath();
@@ -2191,19 +2216,19 @@ function drawPlayer() {
     const mountY = 13 - side * wingBank * 0.8;
     ctx.translate(mountX, mountY);
     ctx.rotate(-side * player.tilt * 0.34);
-    ctx.fillStyle = "#287bff";
-    ctx.strokeStyle = "#42eaff";
+    ctx.fillStyle = "#244b91";
+    ctx.strokeStyle = "#b9faff";
     ctx.lineWidth = 1;
     ctx.beginPath();
     ctx.roundRect(-4, -2, 8, 8, 2);
     ctx.fill();
     ctx.stroke();
-    ctx.fillStyle = "#42eaff";
+    ctx.fillStyle = "#7eeeff";
     ctx.fillRect(-1, 0, 2, 4);
     ctx.restore();
   }
 
-  ctx.fillStyle = "#42eaff";
+  ctx.fillStyle = "#7affff";
   ctx.fillRect(-2,2,4,10);
 
   // Varredura luminosa rápida percorre o casco inteiro após cada coleta.
@@ -2220,7 +2245,7 @@ function drawPlayer() {
     const beam = ctx.createLinearGradient(0,scanY-13,0,scanY+13);
     beam.addColorStop(0,"rgba(255,255,255,0)");
     beam.addColorStop(.30,sweep.color+"88");
-    beam.addColorStop(.46,"#42eaff");
+    beam.addColorStop(.46,"#ffffff");
     beam.addColorStop(.54,sweep.color+"cc");
     beam.addColorStop(.70,sweep.color+"66");
     beam.addColorStop(1,"rgba(255,255,255,0)");
@@ -2260,7 +2285,7 @@ function drawEnemy(e) {
   const metal = ctx.createLinearGradient(-z * 1.3, -z, z * 1.3, z);
   metal.addColorStop(0, palette.dark);
   metal.addColorStop(0.28, e.color);
-  metal.addColorStop(0.52, "#42eaff");
+  metal.addColorStop(0.52, "#e4e9ff");
   metal.addColorStop(0.72, e.color);
   metal.addColorStop(1, palette.dark);
 
@@ -2272,13 +2297,13 @@ function drawEnemy(e) {
   // igual à identidade luminosa da nave do jogador.
   const flamePulse = 0.5 + 0.5 * Math.sin(elapsed * 22 + e.phase);
   const engineGlow = ctx.createLinearGradient(0, -z * 1.08, 0, -z * 0.32);
-  engineGlow.addColorStop(0, "#42eaff");
-  engineGlow.addColorStop(0.22, "#42eaff");
-  engineGlow.addColorStop(0.58, "#287bff");
-  engineGlow.addColorStop(0.82, "#9b35ff");
-  engineGlow.addColorStop(1, "#ff35c8");
+  engineGlow.addColorStop(0, "#ffffff");
+  engineGlow.addColorStop(0.22, "#59f4ff");
+  engineGlow.addColorStop(0.58, "#347dff");
+  engineGlow.addColorStop(0.82, "#a52dff");
+  engineGlow.addColorStop(1, "#ff55cf");
   ctx.fillStyle = engineGlow;
-  ctx.shadowColor = "#42eaff";
+  ctx.shadowColor = "#55baff";
   ctx.shadowBlur = 5 + flamePulse * 5;
   for (const side of [-1, 1]) {
     ctx.beginPath();
@@ -2312,7 +2337,7 @@ function drawEnemy(e) {
   ctx.stroke();
 
   // Canhões nas pontas das asas.
-  ctx.fillStyle = "#42eaff";
+  ctx.fillStyle = "#aeb8df";
   ctx.fillRect(-z * 1.35, -z * 0.52, z * 0.16, z * 0.56);
   ctx.fillRect(z * 1.19, -z * 0.52, z * 0.16, z * 0.56);
   ctx.fillStyle = e.color;
@@ -2321,7 +2346,7 @@ function drawEnemy(e) {
 
   // Casco central com volume metálico.
   ctx.fillStyle = metal;
-  ctx.strokeStyle = "#42eaff";
+  ctx.strokeStyle = "#e8eaff";
   ctx.lineWidth = 1.25;
   ctx.beginPath();
   ctx.moveTo(0, z);
@@ -2336,7 +2361,7 @@ function drawEnemy(e) {
 
   // Painéis superiores e linhas de relevo para aparência 3D.
   ctx.shadowBlur = 0;
-  ctx.fillStyle = "#42eaff";
+  ctx.fillStyle = "#ffffff";
   ctx.globalAlpha = 0.2;
   ctx.beginPath();
   ctx.moveTo(0, -z * 0.78);
@@ -2358,14 +2383,14 @@ function drawEnemy(e) {
 
   // Cabine e núcleo de energia mantêm a cor característica de cada inimigo.
   const cockpit = ctx.createLinearGradient(-z * 0.2, -z * 0.62, z * 0.2, -z * 0.05);
-  cockpit.addColorStop(0, "#42eaff");
+  cockpit.addColorStop(0, "#ffffff");
   cockpit.addColorStop(0.35, e.color);
   cockpit.addColorStop(1, palette.cockpitDark);
   ctx.fillStyle = cockpit;
   ctx.beginPath();
   ctx.ellipse(0, -z * 0.27, z * 0.2, z * 0.29, 0, 0, Math.PI * 2);
   ctx.fill();
-  ctx.strokeStyle = "#ff35c8";
+  ctx.strokeStyle = "#fff4d8";
   ctx.lineWidth = 0.8;
   ctx.stroke();
 
@@ -2413,7 +2438,7 @@ function drawEnemy(e) {
     ctx.save();
     ctx.globalCompositeOperation = "multiply";
     ctx.globalAlpha = 0.58;
-    ctx.fillStyle = "#ff35c8";
+    ctx.fillStyle = "#ff263f";
 
     // Asas esquerda e direita.
     ctx.beginPath();
@@ -2462,7 +2487,7 @@ function drawPowerUps() {
   for (const p of powerUps) {
     const pulse = 0.5 + 0.5 * Math.sin(elapsed * 5 + p.phase);
     const green = p.type === "life";
-    const glow = green ? "#42eaff" : "#ff35c8";
+    const glow = green ? "#43ff83" : "#ffd83d";
     ctx.save();
     ctx.translate(p.x, p.y);
     ctx.scale(0.88 + pulse * 0.08, 0.88 + pulse * 0.08);
@@ -2471,7 +2496,7 @@ function drawPowerUps() {
     ctx.globalAlpha = 0.94 + pulse * 0.06;
 
     // Emblema alado inspirado na referência enviada: aro aberto e duas asas.
-    ctx.fillStyle = green ? "#42eaff" : "#ff35c8";
+    ctx.fillStyle = green ? "#d9ffe5" : "#fff18a";
     ctx.strokeStyle = glow;
     ctx.lineWidth = 1.5;
     ctx.beginPath();
@@ -2503,11 +2528,11 @@ function drawPowerUps() {
     ctx.restore();
 
     const crystal = ctx.createLinearGradient(-7,-10,7,10);
-    crystal.addColorStop(0,"#42eaff");
-    crystal.addColorStop(0.48,green ? "#42eaff" : "#ff35c8");
-    crystal.addColorStop(1,green ? "#287bff" : "#ff35c8");
+    crystal.addColorStop(0,"#ffffff");
+    crystal.addColorStop(0.48,green ? "#7dff9f" : "#fff6bd");
+    crystal.addColorStop(1,green ? "#15994a" : "#b77a25");
     ctx.fillStyle = crystal;
-    ctx.strokeStyle = green ? "#42eaff" : "#ff35c8";
+    ctx.strokeStyle = green ? "#eaffef" : "#fff8cf";
     ctx.lineWidth = 1;
     ctx.beginPath();
     ctx.moveTo(0,-12); ctx.lineTo(7,-2); ctx.lineTo(4,9); ctx.lineTo(0,12);
@@ -2516,15 +2541,15 @@ function drawPowerUps() {
     if (green) {
       // Cruz médica verde, central e legível mesmo no tamanho pequeno.
       ctx.shadowBlur = 0;
-      ctx.fillStyle = "#287bff";
+      ctx.fillStyle = "#087d35";
       ctx.fillRect(-1.8,-6,3.6,12);
       ctx.fillRect(-6, -1.8, 12, 3.6);
-      ctx.strokeStyle = "#42eaff";
+      ctx.strokeStyle = "#eaffef";
       ctx.lineWidth = 0.7;
       ctx.strokeRect(-1.8,-6,3.6,12);
       ctx.strokeRect(-6,-1.8,12,3.6);
     } else {
-      ctx.fillStyle = "#42eaff";
+      ctx.fillStyle = "#ffffff";
       ctx.beginPath(); ctx.arc(0,0,1.5,0,Math.PI*2); ctx.fill();
     }
     ctx.restore();
@@ -2534,9 +2559,9 @@ function drawPowerUps() {
 function drawBullets() {
   for (const b of bullets) {
     ctx.save();
-    ctx.shadowColor = "#42eaff";
+    ctx.shadowColor = "#45f5ff";
     ctx.shadowBlur = 16;
-    ctx.fillStyle = "#42eaff";
+    ctx.fillStyle = "#c8ffff";
     ctx.beginPath();
     ctx.ellipse(b.x,b.y, b.radius, b.radius*2.5,0,0,Math.PI*2);
     ctx.fill();
@@ -2550,9 +2575,9 @@ function drawBullets() {
       const pulse = .8 + .2 * Math.sin(elapsed * 18 + b.x * .03);
       ctx.fillStyle = "rgba(255,90,35,.28)";
       ctx.beginPath(); ctx.arc(b.x, b.y, 10 * pulse, 0, Math.PI * 2); ctx.fill();
-      ctx.fillStyle = "#ff35c8";
+      ctx.fillStyle = "#ffb36a";
       ctx.beginPath(); ctx.arc(b.x, b.y, 5.5, 0, Math.PI * 2); ctx.fill();
-      ctx.fillStyle = "#ff35c8";
+      ctx.fillStyle = "#fff4d5";
       ctx.beginPath(); ctx.arc(b.x - 1, b.y - 1, 2.1, 0, Math.PI * 2); ctx.fill();
       ctx.restore();
       continue;
@@ -2569,10 +2594,10 @@ function drawBullets() {
       drawEngineFlame(0,6.2,.52,elapsed*.7);
       // Casco compacto em prata, cinza metálico e grafite.
       const shell=ctx.createLinearGradient(-4,0,4,0);
-      shell.addColorStop(0,"#111923");shell.addColorStop(.22,"#287bff");
-      shell.addColorStop(.43,"#42eaff");shell.addColorStop(.58,"#287bff");
-      shell.addColorStop(.82,"#287bff");shell.addColorStop(1,"#0b111b");
-      ctx.fillStyle=shell;ctx.strokeStyle="#42eaff";ctx.lineWidth=.75;
+      shell.addColorStop(0,"#111923");shell.addColorStop(.22,"#687889");
+      shell.addColorStop(.43,"#e3edf4");shell.addColorStop(.58,"#8999a8");
+      shell.addColorStop(.82,"#303d4c");shell.addColorStop(1,"#0b111b");
+      ctx.fillStyle=shell;ctx.strokeStyle="#dceaf2";ctx.lineWidth=.75;
       ctx.beginPath();ctx.moveTo(0,-10.5);ctx.lineTo(3.15,-4.2);ctx.lineTo(2.7,5.8);
       ctx.lineTo(1.55,7.1);ctx.lineTo(-1.55,7.1);ctx.lineTo(-2.7,5.8);
       ctx.lineTo(-3.15,-4.2);ctx.closePath();ctx.fill();ctx.stroke();
@@ -2582,32 +2607,32 @@ function drawBullets() {
       ctx.closePath();ctx.fill();
       ctx.strokeStyle="rgba(245,251,255,.9)";ctx.lineWidth=.65;
       ctx.beginPath();ctx.moveTo(-1.15,-5.1);ctx.lineTo(-.65,3.7);ctx.stroke();
-      ctx.fillStyle="#42eaff";ctx.fillRect(-.55,-5.8,1.1,7.8);
+      ctx.fillStyle="#a9c0d0";ctx.fillRect(-.55,-5.8,1.1,7.8);
       // Aletas traseiras grafite e bocal luminoso.
-      ctx.fillStyle="#0b1521";ctx.strokeStyle="#287bff";ctx.lineWidth=.55;
+      ctx.fillStyle="#0b1521";ctx.strokeStyle="#8799a8";ctx.lineWidth=.55;
       ctx.beginPath();ctx.moveTo(-2.1,2);ctx.lineTo(-4.2,5.6);ctx.lineTo(-1.2,5.1);ctx.closePath();ctx.fill();ctx.stroke();
       ctx.beginPath();ctx.moveTo(2.1,2);ctx.lineTo(4.2,5.6);ctx.lineTo(1.2,5.1);ctx.closePath();ctx.fill();ctx.stroke();
       ctx.fillStyle="#111c29";ctx.fillRect(-1.55,5.5,3.1,1.7);
-      ctx.globalAlpha=pulse;ctx.fillStyle="#42eaff";ctx.fillRect(-.65,5.8,1.3,1);
+      ctx.globalAlpha=pulse;ctx.fillStyle="#a8f7ff";ctx.fillRect(-.65,5.8,1.3,1);
       ctx.restore();continue;
     }
     ctx.save();
     // Projétil vermelho-fogo: núcleo quente, corpo alongado e halo intenso.
-    const shotColor = b.color || "#ff35c8";
+    const shotColor = b.color || "#ff3b08";
     ctx.shadowColor = shotColor;
     ctx.shadowBlur = 22;
     const shot = ctx.createLinearGradient(b.x, b.y - b.radius * 3, b.x, b.y + b.radius * 2);
     shot.addColorStop(0, "rgba(255,70,12,0)");
     shot.addColorStop(0.25, shotColor);
     shot.addColorStop(0.72, shotColor);
-    shot.addColorStop(1, b.color ? "#42eaff" : "#ff35c8");
+    shot.addColorStop(1, b.color ? "#d9f7ff" : "#ffb52e");
     ctx.fillStyle = shot;
     ctx.beginPath();
     ctx.ellipse(b.x, b.y, b.radius * 0.9, b.radius * 2.8, 0, 0, Math.PI * 2);
     ctx.fill();
-    ctx.shadowColor = b.color ? "#42eaff" : "#ff35c8";
+    ctx.shadowColor = b.color ? "#d9f7ff" : "#fff0a0";
     ctx.shadowBlur = 8;
-    ctx.fillStyle = b.color ? "#42eaff" : "#ff35c8";
+    ctx.fillStyle = b.color ? "#ffffff" : "#fff1bd";
     ctx.beginPath();
     ctx.ellipse(b.x, b.y + b.radius * 0.35, b.radius * 0.35, b.radius * 1.15, 0, 0, Math.PI * 2);
     ctx.fill();
@@ -2662,7 +2687,7 @@ function drawEffects() {
 
       // Contorno luminoso discreto acompanha a expansão da esfera.
       ctx.globalAlpha = alpha * 0.62;
-      ctx.strokeStyle = "#ff35c8";
+      ctx.strokeStyle = "#ffd18a";
       ctx.lineWidth = Math.max(1, radius * 0.035);
       ctx.beginPath();
       ctx.arc(ex.x, ex.y, radius * 0.78, 0, Math.PI * 2);
@@ -2672,7 +2697,7 @@ function drawEffects() {
       const flash = Math.max(0, 1 - progress * 4.2);
       if (flash > 0) {
         ctx.globalAlpha = flash * 0.78;
-        ctx.fillStyle = "#42eaff";
+        ctx.fillStyle = "#ffffff";
         ctx.beginPath();
         ctx.arc(ex.x, ex.y, Math.max(1.5, radius * 0.16), 0, Math.PI * 2);
         ctx.fill();
@@ -2702,7 +2727,7 @@ function drawEffects() {
       ctx.rotate(p.rotation);
       ctx.fillStyle = p.color;
       ctx.fillRect(-p.size * 0.55, -p.size * 0.55, p.size * 1.1, p.size * 1.1);
-      ctx.strokeStyle = "#42eaff";
+      ctx.strokeStyle = "#ffffff";
       ctx.lineWidth = 0.85;
       ctx.strokeRect(-p.size * 0.55, -p.size * 0.55, p.size * 1.1, p.size * 1.1);
       ctx.fillStyle = "rgba(255,255,255,0.72)";
@@ -2737,7 +2762,7 @@ function drawHangar() {
 
   // Fundo profundo e casco metálico contínuo.
   const bg=ctx.createLinearGradient(0,0,0,H);
-  bg.addColorStop(0,"#101b29"); bg.addColorStop(.48,"#287bff"); bg.addColorStop(1,"#050d17");
+  bg.addColorStop(0,"#101b29"); bg.addColorStop(.48,"#182838"); bg.addColorStop(1,"#050d17");
   ctx.fillStyle=bg; ctx.fillRect(0,0,W,H);
 
   // Parede traseira em grandes chapas de aço escovado.
@@ -2765,12 +2790,12 @@ function drawHangar() {
   }
 
   // Vigas superiores e estrutura reforçada do teto.
-  ctx.fillStyle="#287bff";ctx.fillRect(0,roof-13,W,18);
-  ctx.fillStyle="#287bff";ctx.fillRect(0,roof-13,W,2);
+  ctx.fillStyle="#263b4d";ctx.fillRect(0,roof-13,W,18);
+  ctx.fillStyle="#71899a";ctx.fillRect(0,roof-13,W,2);
   ctx.fillStyle="#0a1723";ctx.fillRect(0,roof+5,W,7);
   for(let i=0;i<4;i++){
     const x=W*(.12+i*.25);
-    ctx.fillStyle="#287bff";ctx.fillRect(x,roof-30,W*.035,42);
+    ctx.fillStyle="#354b5d";ctx.fillRect(x,roof-30,W*.035,42);
     ctx.fillStyle="rgba(170,196,211,.22)";ctx.fillRect(x+4,roof-28,2,37);
   }
 
@@ -2778,20 +2803,20 @@ function drawHangar() {
   for(const side of [-1,1]){
     const x=side<0?W*.055:W*.945;
     const cg=ctx.createLinearGradient(x-W*.025,0,x+W*.025,0);
-    cg.addColorStop(0,"#091521");cg.addColorStop(.42,"#287bff");cg.addColorStop(.58,"#287bff");cg.addColorStop(1,"#07121e");
+    cg.addColorStop(0,"#091521");cg.addColorStop(.42,"#526a7b");cg.addColorStop(.58,"#263b4d");cg.addColorStop(1,"#07121e");
     ctx.fillStyle=cg;ctx.fillRect(x-W*.026,roof+8,W*.052,floorY-roof-8);
     ctx.strokeStyle="rgba(176,202,216,.25)";ctx.lineWidth=1;ctx.strokeRect(x-W*.026,roof+8,W*.052,floorY-roof-8);
     ctx.fillStyle="#07121c";ctx.fillRect(x-W*.012,H*.29,W*.024,H*.23);
     ctx.fillStyle="rgba(65,190,225,"+(.38+.42*pulse)+")";ctx.fillRect(x-2,H*.31,4,H*.18);
     ctx.fillStyle="rgba(226,242,250,.55)";ctx.fillRect(x-5,H*.27,10,2);
-    ctx.fillStyle="#ff35c8";ctx.fillRect(x-W*.018,floorY-22,W*.036,4);
+    ctx.fillStyle="#d19a4b";ctx.fillRect(x-W*.018,floorY-22,W*.036,4);
   }
 
   // Consoles industriais laterais: monitores com dados abstratos animados.
   for(const side of [-1,1]){
     const x=side<0?W*.155:W*.845, y=H*.34, w=W*.105, h=H*.22;
     ctx.fillStyle="#101e2b";ctx.fillRect(x-w/2,y,w,h);
-    ctx.fillStyle="#287bff";ctx.fillRect(x-w/2,y,w,5);
+    ctx.fillStyle="#52697a";ctx.fillRect(x-w/2,y,w,5);
     ctx.strokeStyle="rgba(173,199,214,.42)";ctx.lineWidth=1.2;ctx.strokeRect(x-w/2,y,w,h);
     ctx.fillStyle="#06121e";ctx.fillRect(x-w/2+7,y+12,w-14,H*.075);
     ctx.strokeStyle="rgba(67,174,206,.58)";ctx.lineWidth=1;
@@ -2802,17 +2827,17 @@ function drawHangar() {
     // Cursor de leitura percorre o monitor sem efeitos pesados.
     const scanY=y+H*.02+(menuElapsed*.035%1)*H*.065;
     ctx.fillStyle="rgba(103,222,239,"+(.18+.18*pulse)+")";ctx.fillRect(x-w/2+7,scanY,w-14,2);
-    ctx.fillStyle="#287bff";ctx.fillRect(x-w/2+5,y+h-12,w-10,6);
+    ctx.fillStyle="#31495b";ctx.fillRect(x-w/2+5,y+h-12,w-10,6);
     ctx.fillStyle="rgba(91,213,229,"+(.45+.35*pulse)+")";ctx.fillRect(x-w/2+9,y+h-10,w*.28,2);
     // Braço mecânico recolhido junto ao console.
-    ctx.strokeStyle="#287bff";ctx.lineWidth=4;ctx.beginPath();
+    ctx.strokeStyle="#8298a7";ctx.lineWidth=4;ctx.beginPath();
     ctx.moveTo(x,y+h);ctx.lineTo(x+side*W*.018,y+h+H*.035);ctx.lineTo(x+side*W*.035,y+h+H*.04);ctx.stroke();
-    ctx.fillStyle="#42eaff";ctx.beginPath();ctx.arc(x+side*W*.035,y+h+H*.04,3,0,Math.PI*2);ctx.fill();
+    ctx.fillStyle="#a9bdc9";ctx.beginPath();ctx.arc(x+side*W*.035,y+h+H*.04,3,0,Math.PI*2);ctx.fill();
   }
 
   // Piso de placas de aço com poucas juntas de perspectiva.
   const floor=ctx.createLinearGradient(0,floorY,0,H);
-  floor.addColorStop(0,"#287bff");floor.addColorStop(.16,"#142636");floor.addColorStop(1,"#050c15");
+  floor.addColorStop(0,"#263b4b");floor.addColorStop(.16,"#142636");floor.addColorStop(1,"#050c15");
   ctx.fillStyle=floor;ctx.fillRect(0,floorY,W,H-floorY);
   ctx.fillStyle="rgba(174,198,211,.18)";ctx.fillRect(0,floorY,W,2);
   ctx.strokeStyle="rgba(139,166,183,.16)";ctx.lineWidth=1;ctx.beginPath();
@@ -2829,7 +2854,7 @@ function drawHangar() {
   // Plataforma de manutenção central: aço escuro, aro branco-azulado sutil.
   const py=H*.742, rx=W*.245, ry=Math.max(13,H*.034);
   ctx.fillStyle="rgba(0,0,0,.48)";ctx.beginPath();ctx.ellipse(cx,py+8,rx*1.12,ry*1.22,0,0,Math.PI*2);ctx.fill();
-  ctx.fillStyle="#287bff";ctx.beginPath();ctx.ellipse(cx,py+3,rx,ry*1.05,0,0,Math.PI*2);ctx.fill();
+  ctx.fillStyle="#263d4e";ctx.beginPath();ctx.ellipse(cx,py+3,rx,ry*1.05,0,0,Math.PI*2);ctx.fill();
   ctx.strokeStyle="rgba(171,199,214,.55)";ctx.lineWidth=3;ctx.beginPath();ctx.ellipse(cx,py,rx,ry,0,0,Math.PI*2);ctx.stroke();
   ctx.strokeStyle="rgba(76,190,215,"+(.48+.22*pulse)+")";ctx.lineWidth=2;
   ctx.beginPath();ctx.ellipse(cx,py,rx*.86,ry*.78,0,0,Math.PI*2);ctx.stroke();
@@ -2857,7 +2882,7 @@ function drawHangar() {
   ctx.save();ctx.globalCompositeOperation="lighter";
   for(let i=0;i<5;i++){
     const x=W*(.25+i*.125), a=.35+.35*(.5+.5*Math.sin(menuElapsed*2+i));
-    ctx.globalAlpha=a;ctx.fillStyle=i%2?"#42eaff":"#42eaff";
+    ctx.globalAlpha=a;ctx.fillStyle=i%2?"#70d8e8":"#d0e8ef";
     ctx.fillRect(x,roof+18,9,2);
   }
   ctx.restore();
@@ -2865,41 +2890,41 @@ function drawHangar() {
   // Janela panorâmica para o espaço profundo: moldura blindada e planetas em movimento.
   const winY=H*.235, winH=H*.30, winX=W*.17, winW=W*.66;
   const sky=ctx.createLinearGradient(0,winY,0,winY+winH);
-  sky.addColorStop(0,"#07152f");sky.addColorStop(.55,"#287bff");sky.addColorStop(1,"#07152c");
+  sky.addColorStop(0,"#07152f");sky.addColorStop(.55,"#102d59");sky.addColorStop(1,"#07152c");
   ctx.fillStyle=sky;ctx.fillRect(winX,winY,winW,winH);
   ctx.save();ctx.beginPath();ctx.rect(winX,winY,winW,winH);ctx.clip();
   for(let i=0;i<72;i++){
     const sx=winX+((i*73.7+menuElapsed*(i%3+1)*3)%winW);
     const sy=winY+((i*41.3)%winH);
     const tw=.45+.45*Math.sin(menuElapsed*2+i);
-    ctx.globalAlpha=.25+tw*.55;ctx.fillStyle=i%8===0?"#42eaff":"#42eaff";
+    ctx.globalAlpha=.25+tw*.55;ctx.fillStyle=i%8===0?"#9edfff":"#e8f7ff";
     ctx.fillRect(sx,sy,i%8===0?2:1,i%8===0?2:1);
   }
   ctx.globalAlpha=1;
   const planetX=winX+winW*.73+Math.sin(menuElapsed*.08)*5, planetY=winY+winH*.48;
   const planet=ctx.createRadialGradient(planetX-winW*.055,planetY-winH*.08,2,planetX,planetY,winH*.39);
-  planet.addColorStop(0,"#42eaff");planet.addColorStop(.24,"#287bff");planet.addColorStop(.68,"#287bff");planet.addColorStop(1,"#07152f");
+  planet.addColorStop(0,"#b8f4ff");planet.addColorStop(.24,"#3b9fd8");planet.addColorStop(.68,"#174c91");planet.addColorStop(1,"#07152f");
   ctx.fillStyle=planet;ctx.beginPath();ctx.arc(planetX,planetY,winH*.38,0,Math.PI*2);ctx.fill();
   ctx.strokeStyle="rgba(105,216,255,.36)";ctx.lineWidth=3;ctx.beginPath();ctx.ellipse(planetX,planetY+winH*.08,winH*.48,winH*.12,-.18,0,Math.PI*2);ctx.stroke();
   const moonX=winX+winW*.20, moonY=winY+winH*.36;
   const moon=ctx.createRadialGradient(moonX-5,moonY-7,1,moonX,moonY,winH*.12);
-  moon.addColorStop(0,"#42eaff");moon.addColorStop(1,"#287bff");
+  moon.addColorStop(0,"#e4f5ff");moon.addColorStop(1,"#425e91");
   ctx.fillStyle=moon;ctx.beginPath();ctx.arc(moonX,moonY,winH*.12,0,Math.PI*2);ctx.fill();
   ctx.restore();
   // Caixilho da janela e travessas estruturais em aço azul.
-  ctx.strokeStyle="#287bff";ctx.lineWidth=7;ctx.strokeRect(winX-4,winY-4,winW+8,winH+8);
+  ctx.strokeStyle="#466f91";ctx.lineWidth=7;ctx.strokeRect(winX-4,winY-4,winW+8,winH+8);
   ctx.strokeStyle="rgba(113,216,255,.65)";ctx.lineWidth=1.5;ctx.strokeRect(winX+2,winY+2,winW-4,winH-4);
-  for(let i=0;i<4;i++){const x=winX+winW*i/3;ctx.fillStyle="#287bff";ctx.fillRect(x-4,winY-8,8,winH+16);ctx.fillStyle="rgba(65,203,255,"+(.25+.3*pulse)+")";ctx.fillRect(x-1,winY,2,winH);}
+  for(let i=0;i<4;i++){const x=winX+winW*i/3;ctx.fillStyle="#263f59";ctx.fillRect(x-4,winY-8,8,winH+16);ctx.fillStyle="rgba(65,203,255,"+(.25+.3*pulse)+")";ctx.fillRect(x-1,winY,2,winH);}
   // Aro de acoplamento suspenso no teto, com segmentos luminosos em rotação.
   const ringY=H*.17, ringRx=W*.31, ringRy=Math.max(18,H*.035);
   ctx.fillStyle="rgba(0,0,0,.4)";ctx.beginPath();ctx.ellipse(cx,ringY+8,ringRx*1.12,ringRy*1.35,0,0,Math.PI*2);ctx.fill();
-  ctx.strokeStyle="#287bff";ctx.lineWidth=12;ctx.beginPath();ctx.ellipse(cx,ringY,ringRx,ringRy,0,0,Math.PI*2);ctx.stroke();
+  ctx.strokeStyle="#243f62";ctx.lineWidth=12;ctx.beginPath();ctx.ellipse(cx,ringY,ringRx,ringRy,0,0,Math.PI*2);ctx.stroke();
   ctx.strokeStyle="rgba(69,207,255,"+(.55+.32*pulse)+")";ctx.lineWidth=3;ctx.beginPath();ctx.ellipse(cx,ringY,ringRx*.91,ringRy*.78,0,0,Math.PI*2);ctx.stroke();
-  for(let i=0;i<12;i++){const a=menuElapsed*.22+i*Math.PI/6;const x=cx+Math.cos(a)*ringRx,y=ringY+Math.sin(a)*ringRy;ctx.fillStyle=i%3===0?"#42eaff":"#42eaff";ctx.fillRect(x-3,y-2,6,4);}
+  for(let i=0;i<12;i++){const a=menuElapsed*.22+i*Math.PI/6;const x=cx+Math.cos(a)*ringRx,y=ringY+Math.sin(a)*ringRy;ctx.fillStyle=i%3===0?"#e4fcff":"#42bfff";ctx.fillRect(x-3,y-2,6,4);}
   // Elevadores laterais e trilhos de energia que conduzem o olhar à nave.
   for(const side of [-1,1]){
     const px=cx+side*W*.34, py=H*.57;
-    ctx.fillStyle="#0a1b31";ctx.strokeStyle="#287bff";ctx.lineWidth=3;
+    ctx.fillStyle="#0a1b31";ctx.strokeStyle="#466d8e";ctx.lineWidth=3;
     ctx.beginPath();ctx.roundRect(px-W*.055,py-H*.065,W*.11,H*.13,12);ctx.fill();ctx.stroke();
     ctx.strokeStyle="rgba(60,206,255,"+(.35+.35*pulse)+")";ctx.lineWidth=2;
     ctx.beginPath();ctx.moveTo(px,py-H*.05);ctx.lineTo(px,py+H*.05);ctx.stroke();
@@ -2909,14 +2934,14 @@ function drawHangar() {
   // Plataforma de pouso multicamada: anéis concêntricos, garras e segmentos móveis.
   const dockY=H*.735, dockRX=W*.285, dockRY=Math.max(18,H*.045);
   ctx.fillStyle="rgba(0,0,0,.5)";ctx.beginPath();ctx.ellipse(cx,dockY+10,dockRX*1.16,dockRY*1.45,0,0,Math.PI*2);ctx.fill();
-  ctx.fillStyle="#287bff";ctx.beginPath();ctx.ellipse(cx,dockY,dockRX*1.12,dockRY*1.28,0,0,Math.PI*2);ctx.fill();
-  ctx.strokeStyle="#287bff";ctx.lineWidth=4;ctx.beginPath();ctx.ellipse(cx,dockY,dockRX,dockRY,0,0,Math.PI*2);ctx.stroke();
+  ctx.fillStyle="#142d4b";ctx.beginPath();ctx.ellipse(cx,dockY,dockRX*1.12,dockRY*1.28,0,0,Math.PI*2);ctx.fill();
+  ctx.strokeStyle="#6b91b2";ctx.lineWidth=4;ctx.beginPath();ctx.ellipse(cx,dockY,dockRX,dockRY,0,0,Math.PI*2);ctx.stroke();
   ctx.strokeStyle="rgba(64,215,255,"+(.5+.35*pulse)+")";ctx.lineWidth=3;ctx.beginPath();ctx.ellipse(cx,dockY,dockRX*.78,dockRY*.72,0,0,Math.PI*2);ctx.stroke();
   ctx.strokeStyle="rgba(184,232,255,.5)";ctx.lineWidth=1;ctx.beginPath();ctx.ellipse(cx,dockY,dockRX*.57,dockRY*.48,0,0,Math.PI*2);ctx.stroke();
-  for(let i=0;i<16;i++){const a=i*Math.PI/8+menuElapsed*.08;const x=cx+Math.cos(a)*dockRX*.91,y=dockY+Math.sin(a)*dockRY*.88;ctx.save();ctx.translate(x,y);ctx.rotate(a);ctx.fillStyle=i%2?"#287bff":"#42eaff";ctx.fillRect(-5,-2,10,4);ctx.restore();}
+  for(let i=0;i<16;i++){const a=i*Math.PI/8+menuElapsed*.08;const x=cx+Math.cos(a)*dockRX*.91,y=dockY+Math.sin(a)*dockRY*.88;ctx.save();ctx.translate(x,y);ctx.rotate(a);ctx.fillStyle=i%2?"#2876a9":"#8ceaff";ctx.fillRect(-5,-2,10,4);ctx.restore();}
   // Feixes de sustentação azulados sob a nave, animados em baixa frequência.
   const beamAlpha=.08+.07*(.5+.5*Math.sin(menuElapsed*2.1));
-  ctx.globalAlpha=beamAlpha;ctx.fillStyle="#42eaff";ctx.beginPath();ctx.moveTo(cx-W*.12,H*.53);ctx.lineTo(cx+W*.12,H*.53);ctx.lineTo(cx+W*.20,dockY);ctx.lineTo(cx-W*.20,dockY);ctx.closePath();ctx.fill();ctx.globalAlpha=1;
+  ctx.globalAlpha=beamAlpha;ctx.fillStyle="#35cfff";ctx.beginPath();ctx.moveTo(cx-W*.12,H*.53);ctx.lineTo(cx+W*.12,H*.53);ctx.lineTo(cx+W*.20,dockY);ctx.lineTo(cx-W*.20,dockY);ctx.closePath();ctx.fill();ctx.globalAlpha=1;
   ctx.restore();
 }
 function drawBoss(){
@@ -2931,51 +2956,51 @@ function drawBoss(){
  // Dois motores traseiros com a mesma chama vetorial animada da nave do jogador.
  for(const side of [-1,1]){
   const ex=side*w*.25,ey=h*.38;
-  ctx.fillStyle="#287bff";ctx.strokeStyle="#42eaff";ctx.lineWidth=1.5;
+  ctx.fillStyle="#172b43";ctx.strokeStyle="#d5eaf7";ctx.lineWidth=1.5;
   ctx.beginPath();ctx.moveTo(ex-w*.075,ey-h*.035);ctx.lineTo(ex+w*.075,ey-h*.035);
   ctx.lineTo(ex+w*.055,ey+h*.13);ctx.lineTo(ex-w*.055,ey+h*.13);ctx.closePath();ctx.fill();ctx.stroke();
   ctx.fillStyle="#0b1b2c";ctx.fillRect(ex-w*.043,ey+h*.015,w*.086,h*.095);
-  ctx.strokeStyle="#42eaff";ctx.lineWidth=1;ctx.strokeRect(ex-w*.043,ey+h*.015,w*.086,h*.095);
+  ctx.strokeStyle="#78dfff";ctx.lineWidth=1;ctx.strokeRect(ex-w*.043,ey+h*.015,w*.086,h*.095);
   drawEngineFlame(ex,ey+h*.105,1.08,side*2.1);
  }
  // Asas blindadas e painéis externos.
- ctx.fillStyle="#287bff";ctx.strokeStyle="#42eaff";ctx.lineWidth=2;
+ ctx.fillStyle="#405c78";ctx.strokeStyle="#d9efff";ctx.lineWidth=2;
  ctx.beginPath();ctx.moveTo(-w*.17,-h*.28);ctx.lineTo(-w*.49,-h*.12);ctx.lineTo(-w*.44,h*.19);
  ctx.lineTo(-w*.27,h*.36);ctx.lineTo(-w*.16,h*.17);ctx.closePath();ctx.fill();ctx.stroke();
  ctx.beginPath();ctx.moveTo(w*.17,-h*.28);ctx.lineTo(w*.49,-h*.12);ctx.lineTo(w*.44,h*.19);
  ctx.lineTo(w*.27,h*.36);ctx.lineTo(w*.16,h*.17);ctx.closePath();ctx.fill();ctx.stroke();
  // Casco principal metálico com placas e linhas de blindagem.
  const hull=ctx.createLinearGradient(-w*.5,-h*.3,w*.5,h*.35);
- hull.addColorStop(0,"#287bff");hull.addColorStop(.2,"#287bff");hull.addColorStop(.39,"#42eaff");
- hull.addColorStop(.53,"#287bff");hull.addColorStop(.76,"#42eaff");hull.addColorStop(1,"#287bff");
- ctx.fillStyle=hull;ctx.strokeStyle="#42eaff";ctx.lineWidth=2.2;ctx.beginPath();
+ hull.addColorStop(0,"#182d49");hull.addColorStop(.2,"#829bb3");hull.addColorStop(.39,"#eaf3fa");
+ hull.addColorStop(.53,"#526b87");hull.addColorStop(.76,"#b8c9d8");hull.addColorStop(1,"#1b3452");
+ ctx.fillStyle=hull;ctx.strokeStyle="#e8f8ff";ctx.lineWidth=2.2;ctx.beginPath();
  ctx.moveTo(0,-h*.5);ctx.lineTo(w*.22,-h*.37);ctx.lineTo(w*.48,-h*.12);
  ctx.lineTo(w*.43,h*.25);ctx.lineTo(w*.25,h*.43);ctx.lineTo(0,h*.48);
  ctx.lineTo(-w*.25,h*.43);ctx.lineTo(-w*.43,h*.25);ctx.lineTo(-w*.48,-h*.12);
  ctx.lineTo(-w*.22,-h*.37);ctx.closePath();ctx.fill();ctx.stroke();
  // Reforços laterais e placas segmentadas.
  for(const side of [-1,1]){
-  ctx.fillStyle="#287bff";ctx.strokeStyle="#42eaff";ctx.lineWidth=1;
+  ctx.fillStyle="#243e5b";ctx.strokeStyle="#9dbbd2";ctx.lineWidth=1;
   ctx.beginPath();ctx.moveTo(side*w*.2,-h*.28);ctx.lineTo(side*w*.39,-h*.11);
   ctx.lineTo(side*w*.34,h*.18);ctx.lineTo(side*w*.2,h*.31);ctx.closePath();ctx.fill();ctx.stroke();
   ctx.strokeStyle="rgba(255,255,255,.72)";ctx.lineWidth=1.2;
   ctx.beginPath();ctx.moveTo(side*w*.18,-h*.23);ctx.lineTo(side*w*.32,h*.12);ctx.lineTo(side*w*.22,h*.32);ctx.stroke();
-  ctx.fillStyle="#42eaff";ctx.globalAlpha=.8;
+  ctx.fillStyle="#42d9ff";ctx.globalAlpha=.8;
   for(let k=0;k<3;k++)ctx.fillRect(side*w*.30-w*.012,h*(-.06+k*.055),w*.024,h*.018);
   ctx.globalAlpha=1;
  }
  // Cabine blindada, núcleo luminoso e detalhes do nariz frontal.
- ctx.fillStyle="#287bff";ctx.strokeStyle="#42eaff";ctx.lineWidth=1.7;ctx.beginPath();
+ ctx.fillStyle="#102844";ctx.strokeStyle="#9bdcff";ctx.lineWidth=1.7;ctx.beginPath();
  ctx.moveTo(0,-h*.39);ctx.lineTo(w*.13,-h*.17);ctx.lineTo(w*.10,h*.27);
  ctx.lineTo(0,h*.37);ctx.lineTo(-w*.10,h*.27);ctx.lineTo(-w*.13,-h*.17);ctx.closePath();ctx.fill();ctx.stroke();
  const cockpit=ctx.createLinearGradient(-w*.08,-h*.32,w*.08,h*.24);
- cockpit.addColorStop(0,"#42eaff");cockpit.addColorStop(.28,"#42eaff");cockpit.addColorStop(.62,"#287bff");cockpit.addColorStop(1,"#07182f");
+ cockpit.addColorStop(0,"#f5ffff");cockpit.addColorStop(.28,"#5ceaff");cockpit.addColorStop(.62,"#176ca9");cockpit.addColorStop(1,"#07182f");
  ctx.fillStyle=cockpit;ctx.beginPath();ctx.moveTo(0,-h*.31);ctx.lineTo(w*.07,-h*.13);
  ctx.lineTo(w*.055,h*.20);ctx.lineTo(0,h*.28);ctx.lineTo(-w*.055,h*.20);
  ctx.lineTo(-w*.07,-h*.13);ctx.closePath();ctx.fill();
- ctx.strokeStyle="#42eaff";ctx.lineWidth=1;ctx.beginPath();
+ ctx.strokeStyle="#e9ffff";ctx.lineWidth=1;ctx.beginPath();
  ctx.moveTo(-w*.11,-h*.16);ctx.lineTo(-w*.055,h*.23);ctx.moveTo(w*.11,-h*.16);ctx.lineTo(w*.055,h*.23);ctx.stroke();
- ctx.fillStyle="#42eaff";ctx.shadowColor="#42eaff";ctx.shadowBlur=11;
+ ctx.fillStyle="#8ceaff";ctx.shadowColor="#45bfff";ctx.shadowBlur=11;
  ctx.beginPath();ctx.ellipse(0,h*.015,w*.045,h*.105,0,0,Math.PI*2);ctx.fill();ctx.shadowBlur=0;
  // Canhões com torres articuladas; cada tubo gira suavemente para mirar a nave do jogador.
  for(const c of b.cannons){
@@ -2989,7 +3014,7 @@ function drawBoss(){
    ctx.strokeStyle="rgba(105,119,130,.72)";ctx.lineWidth=2;
    ctx.beginPath();ctx.ellipse(0,0,w*.043,h*.054,-.12,0,Math.PI*2);ctx.stroke();
    ctx.fillStyle="#202b34";ctx.fillRect(-w*.025,-h*.018,w*.05,h*.036);
-   ctx.strokeStyle="#287bff";ctx.lineWidth=1;
+   ctx.strokeStyle="#53616b";ctx.lineWidth=1;
    ctx.beginPath();ctx.moveTo(-w*.025,-h*.018);ctx.lineTo(w*.018,h*.012);ctx.moveTo(w*.024,-h*.02);ctx.lineTo(-w*.015,h*.02);ctx.stroke();
    // Fumaça discreta em três pequenas baforadas, calculadas sem criar partículas.
    for(let puff=0;puff<3;puff++){
@@ -2997,7 +3022,7 @@ function drawBoss(){
     const rise=phase*h*.105;
     const spread=(puff-1)*w*.014+Math.sin(elapsed*.35+puff+c.x*4)*w*.006;
     ctx.globalAlpha=(.16*(1-phase))*(puff===1?1:.72);
-    ctx.fillStyle=puff===1?"#42eaff":"#287bff";
+    ctx.fillStyle=puff===1?"#9aa5ad":"#65717b";
     ctx.beginPath();ctx.ellipse(spread,-h*.045-rise,w*(.012+phase*.012),h*(.018+phase*.014),0,0,Math.PI*2);ctx.fill();
    }
    ctx.globalAlpha=1;
@@ -3009,21 +3034,21 @@ function drawBoss(){
   const worldAngle=Math.atan2(player.y-world.y,player.x-world.x);
   const localAngle=worldAngle-Math.PI;
   ctx.beginPath();ctx.roundRect(-w*.038,-h*.047,w*.076,h*.094,6);ctx.fill();ctx.stroke();
-  ctx.fillStyle="#287bff";ctx.beginPath();ctx.arc(0,0,w*.029,0,Math.PI*2);ctx.fill();
+  ctx.fillStyle="#172e49";ctx.beginPath();ctx.arc(0,0,w*.029,0,Math.PI*2);ctx.fill();
   ctx.save();ctx.rotate(localAngle+Math.PI/2);
-  ctx.fillStyle=active?"#42eaff":"#287bff";ctx.strokeStyle="#42eaff";ctx.lineWidth=1;
+  ctx.fillStyle=active?"#c9e6f7":"#657b90";ctx.strokeStyle="#f1fbff";ctx.lineWidth=1;
   ctx.beginPath();ctx.roundRect(-w*.014,-h*.105,w*.028,h*.12,3);ctx.fill();ctx.stroke();
-  ctx.fillStyle=active?"#287bff":"#287bff";ctx.fillRect(-w*.009,-h*.105,w*.018,h*.075);
-  ctx.fillStyle=active?"#42eaff":"#287bff";ctx.fillRect(-w*.018,-h*.115,w*.036,h*.018);
+  ctx.fillStyle=active?"#173e61":"#27384b";ctx.fillRect(-w*.009,-h*.105,w*.018,h*.075);
+  ctx.fillStyle=active?"#8deaff":"#53687d";ctx.fillRect(-w*.018,-h*.115,w*.036,h*.018);
   ctx.restore();
   if(active){
-   ctx.fillStyle="#42eaff";ctx.shadowColor="#42eaff";ctx.shadowBlur=7;
+   ctx.fillStyle="#8deaff";ctx.shadowColor="#48caff";ctx.shadowBlur=7;
    ctx.beginPath();ctx.arc(0,0,3+pulse*1.2,0,Math.PI*2);ctx.fill();ctx.shadowBlur=0;
-   ctx.fillStyle="#287bff";ctx.fillRect(-w*.035,-h*.095,w*.07,3);
-   ctx.fillStyle="#42eaff";ctx.fillRect(-w*.035,-h*.095,w*.07*(c.hp/c.maxHp),3);
+   ctx.fillStyle="#142438";ctx.fillRect(-w*.035,-h*.095,w*.07,3);
+   ctx.fillStyle="#5de0ff";ctx.fillRect(-w*.035,-h*.095,w*.07*(c.hp/c.maxHp),3);
   }
   if(cannonRedHit){
-   ctx.globalCompositeOperation="multiply";ctx.globalAlpha=.58;ctx.fillStyle="#ff35c8";
+   ctx.globalCompositeOperation="multiply";ctx.globalAlpha=.58;ctx.fillStyle="#ff263f";
    ctx.beginPath();ctx.ellipse(0,0,w*.052,h*.068,0,0,Math.PI*2);ctx.fill();
    ctx.globalAlpha=1;ctx.globalCompositeOperation="source-over";
   }
